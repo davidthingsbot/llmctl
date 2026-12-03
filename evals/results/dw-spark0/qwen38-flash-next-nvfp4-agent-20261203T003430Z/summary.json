@@ -1,0 +1,96 @@
+{
+  "base": "http://127.0.0.1:8002/v1",
+  "model": "qwen38-flash-next-nvfp4",
+  "started": "2026-12-03T00:34:30Z",
+  "modes": {
+    "no_thinking": {
+      "single_call": {
+        "pass": true,
+        "seconds": 1.94,
+        "calls": [
+          [
+            "get_weather",
+            {
+              "city": "Oslo",
+              "unit": "celsius"
+            }
+          ]
+        ]
+      },
+      "roundtrip_no_trailing_call": {
+        "pass": true,
+        "trials": 8,
+        "failures": 0
+      },
+      "multi_step_chain": {
+        "pass": true,
+        "rounds": 3,
+        "calls": [
+          "lookup_order",
+          "calculate"
+        ],
+        "final": "The total cost of order A-1042 is **$56.40**.\n\nBreakdown:\n- Bolts: 120 \u00d7 $0.35 = $42.00\n- Nuts: 120 \u00d7 $0.12 = $14.40"
+      },
+      "parallel_calls": {
+        "pass": true,
+        "calls_in_one_message": 3,
+        "seconds": 4.18
+      },
+      "tool_choice_none": {
+        "pass": false
+      },
+      "long_context_needle": {
+        "pass": true,
+        "approx_tokens": 60000,
+        "rounds": 2,
+        "seconds": 30.0
+      }
+    },
+    "thinking": {
+      "single_call": {
+        "pass": true,
+        "seconds": 2.51,
+        "calls": [
+          [
+            "get_weather",
+            {
+              "city": "Oslo",
+              "unit": "celsius"
+            }
+          ]
+        ]
+      },
+      "roundtrip_no_trailing_call": {
+        "pass": true,
+        "trials": 8,
+        "failures": 0
+      },
+      "multi_step_chain": {
+        "pass": true,
+        "rounds": 3,
+        "calls": [
+          "lookup_order",
+          "calculate"
+        ],
+        "final": "\n\nThe total cost of order A-1042 is **$56.40**.\n\nBreakdown:\n- 120 \u00d7 bolts @ $0.35 = $42.00\n- 120 \u00d7 nuts @ $0.12 = $14.40\n- **Total: $56.40**"
+      },
+      "parallel_calls": {
+        "pass": true,
+        "calls_in_one_message": 3,
+        "seconds": 4.71
+      },
+      "tool_choice_none": {
+        "pass": false
+      },
+      "long_context_needle": {
+        "pass": true,
+        "approx_tokens": 60000,
+        "rounds": 2,
+        "seconds": 33.5
+      }
+    }
+  },
+  "finished": "2026-12-03T00:37:09Z",
+  "passed": 10,
+  "total": 12
+}
