@@ -1,0 +1,67 @@
+GLM-5.3-Flash EXL3 | TensorFold native engine (Zig) | by Mia's AI Lab
+TensorFold 81de26f6 + 58 engine patches | 1x DGX Spark (GB10, sm_121), tensor parallel 1 | API :18303
+
+GLM-5.3-Flash-EXL3-2.5bpw: EXL3 mixed 2.56 bpw experts, mul1 codebook, vision
+4 at once | context 786432 (auto: try 786432, then once the largest window the engine's memory refusal allows)
+q8 dense, q8 head, fp8 (one shared page pool; context = one request's cap) KV | dflash2 drafts | vision 1 | reserve 6.5 GiB | port 18303
+single Spark (TP=1) on dw-spark1
+
+[1/6] Check this Spark: Linux aarch64, Docker, the NVIDIA runtime, memory, disk and port
+[I_PLATFORM] Linux aarch64, Docker access and GPU passthrough are ready.
+[I_GPU] rank 0: GPU 0: NVIDIA GB10.
+[I_RAM] rank 0: 117.8 GiB available of 121.7 GiB (0.0 GiB of it parked on the per-CPU page lists).
+[I_DISK] Enough disk space on this Spark for what is still missing.
+[I_PORT] Port 18303 is free.
+
+[2/6] Build the TensorFold native image with 58 engine patches for sm_121
+Image is ready: tensorfold-glm53-spark:9eeccbe5d48b (tf.patches=9eeccbe5d48b)
+
+[3/6] Download or check the checkpoint and the drafter weights
+Checkpoint: GLM-5.3-Flash-EXL3-2.5bpw: EXL3 mixed 2.56 bpw experts, mul1 codebook, vision (local, mounted read-only; no download).
+DFlash2 drafter weights: CC BY-NC-ND 4.0, non-commercial. DRAFTER=mtp or DRAFTER=none serves without them.
+DFlash2 is ready: /home/david/models/hf/GLM-5.3-Flash-DFlash2
+config.json overlay: quantization_config.bits 4 (/home/david/work/glm53-single-spark/.state/model-config.json -> /model/config.json, read-only).
+
+[4/6] Single Spark (TP=1): no inter-node link or worker weights needed
+[I_FABRIC] Single Spark (TP=1): no inter-node link, NCCL or RoCE needed.
+
+[5/6] Start the server here
+Server:
+  single Spark (dw-spark1), HTTP server and vision tower:
+    env TF_GLM_RANK=0 TF_GLM_WORLD=1 TF_CUDA_DEVICE=0 /usr/local/bin/tensorfold-native serve /model --name glm53-flash-single --host 10.100.100.11 --port 18303 --context 786432 --parallel 4 --max-tokens 32768 --kv-cache fp8 --no-update-check --no-thinking --reasoning-effort xhigh --vision --vision-max-images 50 --chat-template /templates/chat_template.jinja --drafter /dflash2 --drafter-bits 4 --prompt-cache-gib 1 
+Started rank 0 here (logs: /home/david/work/glm53-single-spark/logs/run-20261210T005318Z-594084-1).
+
+[6/6] Wait for the API and run a greedy smoke test
+info: glm kv selection: pool pages; TF_KV_PAGES=on (env); rank 0 of 1; cache fp8
+info: checkpoint digest: 96.8 GiB read in 23.5 s, 0/15 cached files
+Waiting for the API: 30 s (first start: each rank hashes the checkpoint once; then the load and graphs).
+Waiting for the API: 61 s (first start: each rank hashes the checkpoint once; then the load and graphs).
+Waiting for the API: 91 s (first start: each rank hashes the checkpoint once; then the load and graphs).
+info: weights: 16 readers read 94.1 GiB ahead of the loader
+info: glm: 113 linears packed (8/8 bits), 0.11 GiB freed
+info: TF_GLM_L2PF: 176 rows, 1276 MiB a decode window, 2 CTAs a site, the gathers' sites at 150 GB/s (0: unpaced)
+info: glm: prompt passes of 4096 rows, 2048 while another stream decodes
+info: glm: quant path: mul1 (dense: native-exl3)
+info: checkpoint digest: 2.2 GiB read in 2.9 s, 0/1 cached files
+info: dflash2: drafter from /dflash2 (Apache-2.0), linears at 4 bits, 0.60 GiB on the device
+info: [tensorfold] glm: rank 0 of 1 sums through the group collective (RoCE gathers off)
+info: kv pool idle: promised 0, free 1540 + store 0 == total 1540
+info: glm: expert form (timed): classic; DFlash2 keeps its seed window and step prices
+info: KV page groups: one page 3.40 MiB, 512 rows of the full group; full: layers not named, 6.80 KiB a token, 512 rows a page, 0 B padding (0.0 %)
+[tensorfold] chat template: the --chat-template file
+[tensorfold] warning: non-loopback server has no API key; requests are open
+[tensorfold] CUDA sm_121 device 0 (NVIDIA GB10, memory shared with the host): model 100.36 GiB; 4 streams at once, the engine's own and 3 more taking 1540 pages of 512 rows (5.11 GiB) as they need them (enough for 1 at a 786432-token window), 638 MiB fixed each, of 7.5 GiB left after a 6.5 GiB reserve; prompts in passes of up to 2048 rows, a 0.5 GiB prompt cache; own glue kernels
+[tensorfold] profile: stable; registered overrides: TF_KV_PAGES=on (identical, env)
+[tensorfold] serving glm53-flash-single at http://10.100.100.11:18303/v1 (sampling: temperature 1.0, top_p 0.95; drafts: DFlash2 (/dflash2) + copies; context: 786432; loaded in 113.2s)
+[tensorfold] 10.100.100.11 "GET /health HTTP/1.1" 200 -
+[I_MEMGUARD] Watching this Spark: a stop below 2.5 GiB held 4 s (pid 595580, its log /home/david/work/glm53-single-spark/logs/run-20261210T005318Z-594084-1/memguard.log; MEMGUARD=0 turns it off).
+Smoke test passed: ready
+
+[tensorfold] CUDA sm_121 device 0 (NVIDIA GB10, memory shared with the host): model 100.36 GiB; 4 streams at once, the engine's own and 3 more taking 1540 pages of 512 rows (5.11 GiB) as they need them (enough for 1 at a 786432-token window), 638 MiB fixed each, of 7.5 GiB left after a 6.5 GiB reserve; prompts in passes of up to 2048 rows, a 0.5 GiB prompt cache; own glue kernels
+[tensorfold] serving glm53-flash-single at http://10.100.100.11:18303/v1 (sampling: temperature 1.0, top_p 0.95; drafts: DFlash2 (/dflash2) + copies; context: 786432; loaded in 113.2s)
+Health: http://10.100.100.11:18303/health
+Logs: /home/david/work/glm53-single-spark/logs/current/rank*.log
+GLM-5.3-Flash-EXL3 is now LIVE! on port 18303
+Endpoint: http://10.100.100.11:18303/v1
+Context: 786432 tokens (kept for the next start with these settings; delete /home/david/work/glm53-single-spark/.state/context-fit.tsv to probe again).
+KV pool: 1540 pages = 788480 tokens shared by 4 streams (one request up to 786432).

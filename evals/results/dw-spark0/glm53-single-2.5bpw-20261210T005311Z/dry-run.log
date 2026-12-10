@@ -1,0 +1,48 @@
+GLM-5.3-Flash EXL3 | TensorFold native engine (Zig) | by Mia's AI Lab
+TensorFold 81de26f6 + 58 engine patches | 1x DGX Spark (GB10, sm_121), tensor parallel 1 | API :18303
+
+GLM-5.3-Flash-EXL3-2.5bpw: EXL3 mixed 2.56 bpw experts, mul1 codebook, vision
+4 at once | context 786432 (auto: try 786432, then once the largest window the engine's memory refusal allows)
+q8 dense, q8 head, fp8 (one shared page pool; context = one request's cap) KV | dflash2 drafts | vision 1 | reserve 6.5 GiB | port 18303
+single Spark (TP=1) on dw-spark1
+
+[1/6] Check this Spark: Linux aarch64, Docker, the NVIDIA runtime, memory, disk and port
+[I_DRY_RUN] Plan only: nothing is built, started, downloaded or changed.
+Check Linux aarch64, docker group access, the NVIDIA runtime and a GB10 here;
+100 GiB available (MemAvailable plus parked pages, as the engine counts it); disk for what is missing;
+port 18303 on 10.100.100.11. Refuse if another start or stop holds /home/david/work/glm53-single-spark/.state/start.lock.
+
+[2/6] Build the TensorFold native image with 58 engine patches for sm_121
+Skipped when an image labelled tf.patches=9eeccbe5d48b exists (docker image inspect tensorfold-glm53-spark:9eeccbe5d48b):
+Build tensorfold-glm53-spark:9eeccbe5d48b: TensorFold 81de26f64967 with 58 engine patches, Zig 0.17.0, sm_121.
+  docker build -f /home/david/work/glm53-single-spark/docker/Dockerfile -t tensorfold-glm53-spark:9eeccbe5d48b --label tf.patches=9eeccbe5d48b --build-arg TF_REPO=https://github.com/ashhart/TensorFold.git --build-arg TF_REF=81de26f649677aa72ae0034d4af6e010cd947038 --build-arg ZIG_VERSION=0.17.0 --build-arg ZIG_SHA256=9e8d11661d4ae3bd57702a3832781e23ad151dde5798e16a5ccd503f65234ff8 --build-arg SM=121 --build-arg PATCHES_HASH=9eeccbe5d48b --build-arg ZIG_CPU=native --build-arg WITH_VIDEO=1 /home/david/work/glm53-single-spark 
+  docker run --rm --network none --entrypoint /usr/local/bin/tensorfold-native tensorfold-glm53-spark:9eeccbe5d48b --version 
+
+[3/6] Download or check the checkpoint and the drafter weights
+Checkpoint: GLM-5.3-Flash-EXL3-2.5bpw: EXL3 mixed 2.56 bpw experts, mul1 codebook, vision (local, mounted read-only; no download).
+DFlash2 drafter weights: CC BY-NC-ND 4.0, non-commercial. DRAFTER=mtp or DRAFTER=none serves without them.
+DFlash2 is ready: /home/david/models/hf/GLM-5.3-Flash-DFlash2
+config.json overlay: quantization_config.bits 4 (/home/david/work/glm53-single-spark/.state/model-config.json -> /model/config.json, read-only).
+
+[4/6] Single Spark (TP=1): no inter-node link or worker weights needed
+[I_FABRIC] Single Spark (TP=1): no inter-node link, NCCL or RoCE needed.
+
+[5/6] Start the server here
+Server:
+  single Spark (dw-spark1), HTTP server and vision tower:
+    env TF_GLM_RANK=0 TF_GLM_WORLD=1 TF_CUDA_DEVICE=0 /usr/local/bin/tensorfold-native serve /model --name glm53-flash-single --host 10.100.100.11 --port 18303 --context 786432 --parallel 4 --max-tokens 32768 --kv-cache fp8 --no-update-check --no-thinking --reasoning-effort xhigh --vision --vision-max-images 50 --chat-template /templates/chat_template.jinja --drafter /dflash2 --drafter-bits 4 --prompt-cache-gib 1 
+Here:
+  docker run -d --name glm53-spark --label tf.recipe=glm53-spark --label tf.patches=9eeccbe5d48b --init --restart=no --gpus all --ipc=host --network host --shm-size 16g --ulimit stack=67108864 --user 1000:1000 -e HOME=/state/home -e HF_HUB_OFFLINE=1 -e TENSORFOLD_NO_UPDATE_CHECK=1 -e TENSORFOLD_NO_LIVE=1 -e CUDA_DEVICE_ORDER=PCI_BUS_ID -e TENSORFOLD_MEMORY_RESERVE_GIB=6.5 -e TF_GLM_DENSE_BITS=8 -e TF_GLM_HEAD_BITS=8 -e TF_GLM_CLEAR_THINKING=1 -e TF_KV_PAGES=on -e TF_GLM_CE_EXCHANGE=0 -e TF_GLM_ABSORB_MMA=1 -e TF_GLM_W8A8=0 -e TF_CUDA_DEVICE=0 -e TF_GLM_WORLD=1 -e TF_BIN=/usr/local/bin/tensorfold-native -e TENSORFOLD_PREFILL_SHARE=0.68 -e TF_ROCE=0 -e TF_GLM_HOST_CACHE_GIB=0 -e TF_PROMPT_CACHE_FIRST=1 -e TF_GLM_L2PF=1 -e TF_GLM_L2PF_SITES=f -e 'TF_EXTRA_EOS=<|assistant|>' -e TF_GLM_RANK=0 -v /home/david/models/hf/GLM-5.3-Flash-EXL3-2.5bpw:/model:ro -v /home/david/work/glm53-single-spark/.state/model-config.json:/model/config.json:ro -v /home/david/models/hf/GLM-5.3-Flash-DFlash2:/dflash2:ro -v /home/david/work/glm53-single-spark/.state/chat_template.jinja:/templates/chat_template.jinja:ro -v /home/david/.cache/glm53-single-spark/zig-home:/state --entrypoint /usr/local/bin/tensorfold-native tensorfold-glm53-spark:9eeccbe5d48b serve /model --name glm53-flash-single --host 10.100.100.11 --port 18303 --context 786432 --parallel 4 --max-tokens 32768 --kv-cache fp8 --no-update-check --no-thinking --reasoning-effort xhigh --vision --vision-max-images 50 --chat-template /templates/chat_template.jinja --drafter /dflash2 --drafter-bits 4 --prompt-cache-gib 1 
+
+[6/6] Wait for the API and run a greedy smoke test
+Memory guard: sample MemAvailable (plus parked pages) on this Spark every 2 s and run
+./stop.sh when it stays under 2.5 GiB for 4 s.
+Poll every 5 s for up to 2400 s (rank 0 listens once both ranks have loaded and agreed):
+  curl --fail --silent --max-time 5 http://10.100.100.11:18303/health 
+If a rank exits first and its log holds the engine's memory refusal (streams' caches vs room left), both
+containers stop and the pair starts once more with the window the figures allow (x0.93).
+  curl --fail --silent --max-time 10 http://10.100.100.11:18303/v1/models 
+  curl --fail --silent --show-error --max-time 180 http://10.100.100.11:18303/v1/chat/completions -H 'Content-Type: application/json' -d '{"model": "glm53-flash-single", "messages": [{"role": "user", "content": "Reply with exactly: ready"}], "temperature": 0, "max_tokens": 32, "chat_template_kwargs": {"enable_thinking": false}}' 
+Would check that /v1/models lists the served name and the reply has nonempty content, then print:
+GLM-5.3-Flash-EXL3 is now LIVE! on port 18303
+Endpoint: http://10.100.100.11:18303/v1

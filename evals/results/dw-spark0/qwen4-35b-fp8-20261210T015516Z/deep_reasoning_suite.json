@@ -1,0 +1,732 @@
+{
+  "suite": "deep_reasoning_v1+hard",
+  "model": "qwen4-35b-fp8",
+  "endpoint": "http://127.0.0.1:18304/v1/chat/completions",
+  "template_kwargs": {
+    "enable_thinking": true,
+    "reasoning_effort": "high"
+  },
+  "score": 298,
+  "max_score": 302,
+  "retry_enabled": true,
+  "retry_credit": 0.7,
+  "cost": {
+    "prompt_tokens": 6766,
+    "completion_tokens": 31491,
+    "total_tokens": 38257,
+    "task_seconds": 396.97,
+    "wall_seconds": 397.59,
+    "generation_tok_s": 79.33,
+    "truncated_tasks": [],
+    "retries": 2,
+    "retry_completion_tokens": 5103
+  },
+  "tasks": [
+    {
+      "task": "logic_grid",
+      "score": 12,
+      "max_score": 12,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"Ada\": { \"day\": \"Thursday\", \"topic\": \"Biology\" },\n  \"Ben\": { \"day\": \"Monday\", \"topic\": \"History\" },\n  \"Cara\": { \"day\": \"Wednesday\", \"topic\": \"Economics\" },\n  \"Dion\": { \"day\": \"Tuesday\", \"topic\": \"Logic\" }\n}\n```",
+      "grade_details": {
+        "Ada": true,
+        "Ben": true,
+        "Cara": true,
+        "Dion": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"Ada\": { \"day\": \"Thursday\", \"topic\": \"Biology\" },\n  \"Ben\": { \"day\": \"Monday\", \"topic\": \"History\" },\n  \"Cara\": { \"day\": \"Wednesday\", \"topic\": \"Economics\" },\n  \"Dion\": { \"day\": \"Tuesday\", \"topic\": \"Logic\" }\n}\n```",
+      "usage": {
+        "prompt_tokens": 174,
+        "completion_tokens": 627,
+        "total_tokens": 801,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 539
+        }
+      },
+      "elapsed_s": 7.8666
+    },
+    {
+      "task": "causal_inference",
+      "score": 12,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "{\n  \"design\": \"Regression discontinuity (RD) design using the score cutoff at 70 \u2014 specifically a fuzzy (IV-style) RD, because eligibility changes the probability of participation discontinuously but participation is not deterministic on either side of the threshold. This is the strongest available design here: it converts an otherwise confounded voluntary-program comparison (motivated people both enroll and do better) into a locally as-if-randomized comparison of people just above vs. just below the cutoff.\",\n  \"instrument\": \"Eligibility status implied by the score (score >= 70 vs. score < 70), treated as a binary instrument for actual program participation. The first stage is the observed sharp jump in the participation rate at 70; the score itself is the running variable, and its imprecision (no precise manipulation) is what makes the jump exogenous rather than a product of sorting.\",\n  \"estimand\": \"The local average treatment effect (LATE / Wald ratio) of program participation on employment for 'compliers' at the threshold \u2014 i.e., the discontinuity in mean employment at score 70 divided by the discontinuity in the participation rate at score 70. It is the causal effect of participation for those whose participation status is switched by eligibility at the cutoff, not the average effect of the program for all participants or all eligible people.\",\n  \"global_generalization\": \"No. The estimate is local to the margin around score 70 and to the complier group there. It does not automatically extend to (a) people far below or far above the cutoff, (b) always-takers above 70 or never-takers below 70, (c) the self-selected motivated enrollees who drive the naive association, or (d) the population average effect of the program. Extrapolation would require additional assumptions (e.g., constant or smoothly varying treatment effects and no effect heterogeneity by score), which are not supported by the stated evidence. Note also that the observed raw association between the program and employment is not a causal estimate, since motivation confounds it.\",\n  \"assumptions\": [\n    \"GIVEN: The running variable (score) cannot be precisely manipulated, so units cannot sort themselves to either side of 70; assignment near the cutoff is effectively as-if random.\",\n    \"GIVEN: Potential outcomes (employment absent treatment) vary smoothly through 70 \u2014 continuity of E[Y(0)|score] at the cutoff.\",\n    \"GIVEN: No other policy or program changes occur at the score-70 threshold, so the discontinuity is attributable to eligibility alone.\",\n    \"GIVEN: The participation rate jumps sharply at 70 (nonzero first stage / relevance), while remaining partial on both sides (hence fuzzy rather than sharp RD).\",\n    \"ASSUMED: Monotonicity \u2014 eligibility at or above 70 does not reduce anyone's probability of participating (no defiers), so the Wald ratio identifies an effect for compliers with a positive sign.\",\n    \"ASSUMED: Exclusion restriction \u2014 the score/eligibility indicator affects employment only through actual program participation, with no separate 'eligibility label' or signaling effect at the cutoff.\",\n    \"ASSUMED: Consistency / well-defined treatment version \u2014 the program received by compliers at the cutoff is the intervention whose effect is being estimated.\",\n    \"ASSUMED: SUTVA / no interference \u2014 one unit's eligibility and participation do not affect other units' employment outcomes.\",\n    \"ASSUMED: Sufficiently dense score observations near 70 (and correct bandwidth/specification) so that the smooth-continuity assumption can be evaluated and the local limit estimated.\",\n    \"DEDUCTION (from the given facts, not an extra assumption): Because motivation is not discontinuous at 70 while eligibility is, the RD comparison at the threshold is not confounded by the motivation that drives the raw program-employment association; this is what licenses the causal reading of the discontinuity, conditional on the assumptions above.\"\n  ]\n}",
+      "grade_details": {
+        "fuzzy_rd": true,
+        "cutoff_instrument": true,
+        "late_compliers": true,
+        "not_global": false,
+        "continuity": true,
+        "no_manipulation": true,
+        "exclusion": true,
+        "monotonicity": true
+      },
+      "status": "complete",
+      "raw_response": "{\n  \"design\": \"Regression discontinuity (RD) design using the score cutoff at 70 \u2014 specifically a fuzzy (IV-style) RD, because eligibility changes the probability of participation discontinuously but participation is not deterministic on either side of the threshold. This is the strongest available design here: it converts an otherwise confounded voluntary-program comparison (motivated people both enroll and do better) into a locally as-if-randomized comparison of people just above vs. just below the cutoff.\",\n  \"instrument\": \"Eligibility status implied by the score (score >= 70 vs. score < 70), treated as a binary instrument for actual program participation. The first stage is the observed sharp jump in the participation rate at 70; the score itself is the running variable, and its imprecision (no precise manipulation) is what makes the jump exogenous rather than a product of sorting.\",\n  \"estimand\": \"The local average treatment effect (LATE / Wald ratio) of program participation on employment for 'compliers' at the threshold \u2014 i.e., the discontinuity in mean employment at score 70 divided by the discontinuity in the participation rate at score 70. It is the causal effect of participation for those whose participation status is switched by eligibility at the cutoff, not the average effect of the program for all participants or all eligible people.\",\n  \"global_generalization\": \"No. The estimate is local to the margin around score 70 and to the complier group there. It does not automatically extend to (a) people far below or far above the cutoff, (b) always-takers above 70 or never-takers below 70, (c) the self-selected motivated enrollees who drive the naive association, or (d) the population average effect of the program. Extrapolation would require additional assumptions (e.g., constant or smoothly varying treatment effects and no effect heterogeneity by score), which are not supported by the stated evidence. Note also that the observed raw association between the program and employment is not a causal estimate, since motivation confounds it.\",\n  \"assumptions\": [\n    \"GIVEN: The running variable (score) cannot be precisely manipulated, so units cannot sort themselves to either side of 70; assignment near the cutoff is effectively as-if random.\",\n    \"GIVEN: Potential outcomes (employment absent treatment) vary smoothly through 70 \u2014 continuity of E[Y(0)|score] at the cutoff.\",\n    \"GIVEN: No other policy or program changes occur at the score-70 threshold, so the discontinuity is attributable to eligibility alone.\",\n    \"GIVEN: The participation rate jumps sharply at 70 (nonzero first stage / relevance), while remaining partial on both sides (hence fuzzy rather than sharp RD).\",\n    \"ASSUMED: Monotonicity \u2014 eligibility at or above 70 does not reduce anyone's probability of participating (no defiers), so the Wald ratio identifies an effect for compliers with a positive sign.\",\n    \"ASSUMED: Exclusion restriction \u2014 the score/eligibility indicator affects employment only through actual program participation, with no separate 'eligibility label' or signaling effect at the cutoff.\",\n    \"ASSUMED: Consistency / well-defined treatment version \u2014 the program received by compliers at the cutoff is the intervention whose effect is being estimated.\",\n    \"ASSUMED: SUTVA / no interference \u2014 one unit's eligibility and participation do not affect other units' employment outcomes.\",\n    \"ASSUMED: Sufficiently dense score observations near 70 (and correct bandwidth/specification) so that the smooth-continuity assumption can be evaluated and the local limit estimated.\",\n    \"DEDUCTION (from the given facts, not an extra assumption): Because motivation is not discontinuous at 70 while eligibility is, the RD comparison at the threshold is not confounded by the motivation that drives the raw program-employment association; this is what licenses the causal reading of the discontinuity, conditional on the assumptions above.\"\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 205,
+        "completion_tokens": 1492,
+        "total_tokens": 1697,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 639
+        }
+      },
+      "elapsed_s": 25.1946,
+      "score_first": 12,
+      "retry_feedback": "failed checks: not_global",
+      "raw_retry_response": "{\n  \"design\": \"Regression discontinuity (RD) at the score-70 cutoff, implemented as a fuzzy (instrumental-variable) RD: eligibility changes the probability of participation discontinuously at 70 but participation is not deterministic on either side. This is the strongest available design because it replaces the confounded voluntary comparison (motivated people both enroll and do better) with an as-if-randomized comparison of people just above versus just below the cutoff.\",\n  \"instrument\": \"Eligibility implied by the score (score >= 70 vs. score < 70) as a binary instrument for actual participation. The first stage is the sharp jump in the participation rate at 70; the score is the running variable, and its non-manipulability is what makes the jump exogenous rather than the product of sorting.\",\n  \"estimand\": \"The local average treatment effect (LATE / Wald ratio) of program participation on employment for compliers at the threshold: the discontinuity in mean employment at score 70 divided by the discontinuity in the participation rate at 70. It is the effect for those whose participation is switched by eligibility at the cutoff, not an average effect for all participants or all eligible people.\",\n  \"global_generalization\": \"No. The estimate is local to the score-70 margin and to compliers there; it does not generalize globally to all enrollees, to those far from the cutoff, or to the population.\",\n  \"assumptions\": [\n    \"GIVEN: The score cannot be precisely manipulated, so units cannot sort to either side of 70; assignment near the cutoff is effectively as-if random.\",\n    \"GIVEN: Potential outcomes absent treatment vary smoothly through 70 (continuity of E[Y(0)|score] at the cutoff).\",\n    \"GIVEN: No other policy or program changes occur at the score-70 threshold, so the discontinuity is attributable to eligibility alone.\",\n    \"GIVEN: The participation rate jumps sharply at 70 (nonzero first stage / relevance) while remaining partial on both sides, making the design fuzzy rather than sharp.\",\n    \"ASSUMED: Monotonicity \u2014 eligibility at or above 70 does not lower anyone's probability of participating (no defiers), so the Wald ratio has a positive sign and identifies a complier effect.\",\n    \"ASSUMED: Exclusion restriction \u2014 the score/eligibility indicator affects employment only through actual participation, with no separate eligibility-label or signaling effect at the cutoff.\",\n    \"ASSUMED: Consistency / a well-defined treatment version \u2014 the program received by compliers at the cutoff is the intervention whose effect is estimated.\",\n    \"ASSUMED: SUTVA / no interference \u2014 one unit's eligibility and participation do not affect other units' outcomes.\",\n    \"ASSUMED: Enough observations near 70, plus a defensible bandwidth and specification, so continuity can be assessed and the local limit estimated.\",\n    \"DEDUCTION (from the stated facts, not an added assumption): Motivation is not discontinuous at 70 while eligibility is, so the discontinuity at the cutoff is not confounded by the motivation driving the raw program-employment association; this licenses the causal reading of the discontinuity conditional on the assumptions above.\"\n  ]\n}",
+      "retry_response": "{\n  \"design\": \"Regression discontinuity (RD) at the score-70 cutoff, implemented as a fuzzy (instrumental-variable) RD: eligibility changes the probability of participation discontinuously at 70 but participation is not deterministic on either side. This is the strongest available design because it replaces the confounded voluntary comparison (motivated people both enroll and do better) with an as-if-randomized comparison of people just above versus just below the cutoff.\",\n  \"instrument\": \"Eligibility implied by the score (score >= 70 vs. score < 70) as a binary instrument for actual participation. The first stage is the sharp jump in the participation rate at 70; the score is the running variable, and its non-manipulability is what makes the jump exogenous rather than the product of sorting.\",\n  \"estimand\": \"The local average treatment effect (LATE / Wald ratio) of program participation on employment for compliers at the threshold: the discontinuity in mean employment at score 70 divided by the discontinuity in the participation rate at 70. It is the effect for those whose participation is switched by eligibility at the cutoff, not an average effect for all participants or all eligible people.\",\n  \"global_generalization\": \"No. The estimate is local to the score-70 margin and to compliers there; it does not generalize globally to all enrollees, to those far from the cutoff, or to the population.\",\n  \"assumptions\": [\n    \"GIVEN: The score cannot be precisely manipulated, so units cannot sort to either side of 70; assignment near the cutoff is effectively as-if random.\",\n    \"GIVEN: Potential outcomes absent treatment vary smoothly through 70 (continuity of E[Y(0)|score] at the cutoff).\",\n    \"GIVEN: No other policy or program changes occur at the score-70 threshold, so the discontinuity is attributable to eligibility alone.\",\n    \"GIVEN: The participation rate jumps sharply at 70 (nonzero first stage / relevance) while remaining partial on both sides, making the design fuzzy rather than sharp.\",\n    \"ASSUMED: Monotonicity \u2014 eligibility at or above 70 does not lower anyone's probability of participating (no defiers), so the Wald ratio has a positive sign and identifies a complier effect.\",\n    \"ASSUMED: Exclusion restriction \u2014 the score/eligibility indicator affects employment only through actual participation, with no separate eligibility-label or signaling effect at the cutoff.\",\n    \"ASSUMED: Consistency / a well-defined treatment version \u2014 the program received by compliers at the cutoff is the intervention whose effect is estimated.\",\n    \"ASSUMED: SUTVA / no interference \u2014 one unit's eligibility and participation do not affect other units' outcomes.\",\n    \"ASSUMED: Enough observations near 70, plus a defensible bandwidth and specification, so continuity can be assessed and the local limit estimated.\",\n    \"DEDUCTION (from the stated facts, not an added assumption): Motivation is not discontinuous at 70 while eligibility is, so the discontinuity at the cutoff is not confounded by the motivation driving the raw program-employment association; this licenses the causal reading of the discontinuity conditional on the assumptions above.\"\n  ]\n}",
+      "retry_usage": {
+        "prompt_tokens": 1110,
+        "completion_tokens": 1100,
+        "total_tokens": 2210,
+        "prompt_tokens_details": {
+          "cached_tokens": 201
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 399
+        }
+      },
+      "retry_elapsed_s": 15.0379,
+      "score_retry": 12,
+      "retry_grade_details": {
+        "fuzzy_rd": true,
+        "cutoff_instrument": true,
+        "late_compliers": true,
+        "not_global": false,
+        "continuity": true,
+        "no_manipulation": true,
+        "exclusion": true,
+        "monotonicity": true
+      }
+    },
+    {
+      "task": "bayesian_reasoning",
+      "score": 12,
+      "max_score": 12,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"one_positive_percent\": 15.4,\n  \"two_positive_percent\": 76.6,\n  \"independence_caveat\": \"The 76.6% figure assumes that, given true disease status, the two test results are conditionally independent, so the false-positive likelihood ratio (0.05) multiplies twice. In real life the two errors are usually correlated, so this is overconfident. Both positives come from the same person, the same specimen, and the same test design, so a single underlying cause can produce both false positives: cross-reacting antibodies, heterophile antibodies, interfering substances (e.g. biotin, rheumatoid factor), high antigen or pathogen load, or an assay-specific systematic bias. Shared pre-analytic and timing factors also link the results: sample handling or contamination, the same reagent lot or device, and disease stage (a person near the detection threshold, or one whose condition is progressing, is likely to test positive both times). Repeating an identical test therefore adds less independent information than the arithmetic assumes, and the true post-test probability is likely below 76.6%. A second calculation also assumes the same 1% prevalence applies to the retested population, but repeat testing is often triggered by symptoms or an initial positive, which raises effective prevalence and can bias the estimate in either direction. Using two different test types with non-overlapping error mechanisms would make the independence assumption far more defensible.\"\n}\n```",
+      "grade_details": {
+        "one_positive": true,
+        "two_positive": true,
+        "conditional_independence": true,
+        "correlated_errors": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"one_positive_percent\": 15.4,\n  \"two_positive_percent\": 76.6,\n  \"independence_caveat\": \"The 76.6% figure assumes that, given true disease status, the two test results are conditionally independent, so the false-positive likelihood ratio (0.05) multiplies twice. In real life the two errors are usually correlated, so this is overconfident. Both positives come from the same person, the same specimen, and the same test design, so a single underlying cause can produce both false positives: cross-reacting antibodies, heterophile antibodies, interfering substances (e.g. biotin, rheumatoid factor), high antigen or pathogen load, or an assay-specific systematic bias. Shared pre-analytic and timing factors also link the results: sample handling or contamination, the same reagent lot or device, and disease stage (a person near the detection threshold, or one whose condition is progressing, is likely to test positive both times). Repeating an identical test therefore adds less independent information than the arithmetic assumes, and the true post-test probability is likely below 76.6%. A second calculation also assumes the same 1% prevalence applies to the retested population, but repeat testing is often triggered by symptoms or an initial positive, which raises effective prevalence and can bias the estimate in either direction. Using two different test types with non-overlapping error mechanisms would make the independence assumption far more defensible.\"\n}\n```",
+      "usage": {
+        "prompt_tokens": 167,
+        "completion_tokens": 795,
+        "total_tokens": 962,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 479
+        }
+      },
+      "elapsed_s": 11.1777
+    },
+    {
+      "task": "hypothesis_discrimination",
+      "score": 12,
+      "max_score": 12,
+      "max_tokens": 32768,
+      "response": "{\n  \"best_hypothesis\": \"proteasomal_degradation\",\n  \"evidence_chain\": [\n    \"Observation 1 (orthogonal assay reproduces the effect): deduction \u2014 the signaling loss is not a readout-specific artifact, so H3 is disfavored. Assumption: the two assays share no common reagent or off-target liability that could produce a matched false positive.\",\n    \"Observation 2 (validated occupancy assay shows no X\u2013R binding): deduction \u2014 X does not act as a direct orthosteric/occupancy-based antagonist, so H1 is disfavored. Assumption: the occupancy assay is sensitive enough to detect low-affinity or transient binding and is run under conditions where binding would be captured.\",\n    \"Observation 3 (R protein falls, R mRNA unchanged): deduction \u2014 the loss is post-transcriptional, i.e., accelerated protein turnover or reduced translation rather than transcriptional repression of the R gene; this is consistent with, but not by itself proof of, proteasomal degradation.\",\n    \"Observation 4 (proteasome inhibitor prevents both the R-protein decline and the signaling loss): deduction \u2014 the signaling deficit is mechanistically coupled to loss of R protein, and that loss is proteasome-dependent; this simultaneously explains Observations 1\u20133 without invoking direct binding.\",\n    \"Synthesis: H2 is the only hypothesis that accounts for all four observations; H1 contradicts Observation 2, H3 contradicts Observations 1 and 4.\",\n    \"Residual caveat (assumption, not deduction): proteasome inhibitors are pleiotropic and could block signaling by an R-independent route; the coupling in Observation 4 is correlational until the protein-loss and signaling-loss arms are experimentally uncoupled.\"\n  ],\n  \"decisive_falsifier\": \"If X treatment is repeated with a structurally distinct, validated proteasome inhibitor (or with a proteasome-resistant R allele that cannot be degraded) such that R protein levels are fully restored to untreated baseline while signaling through R remains suppressed \u2014 i.e., the signaling block is uncoupled from R protein loss \u2014 then proteasomal degradation is not the causal mechanism and H2 is falsified. Equally decisive: X fails to increase R ubiquitination or R turnover in a cell-free/de novo degradation assay, and R protein levels remain constant while signaling is still reduced.\"\n}",
+      "grade_details": {
+        "selects_degradation": true,
+        "orthogonal_against_artifact": true,
+        "occupancy_against_direct": true,
+        "protein_not_mrna": true,
+        "inhibitor_rescue": true,
+        "valid_falsifier": true
+      },
+      "status": "complete",
+      "raw_response": "{\n  \"best_hypothesis\": \"proteasomal_degradation\",\n  \"evidence_chain\": [\n    \"Observation 1 (orthogonal assay reproduces the effect): deduction \u2014 the signaling loss is not a readout-specific artifact, so H3 is disfavored. Assumption: the two assays share no common reagent or off-target liability that could produce a matched false positive.\",\n    \"Observation 2 (validated occupancy assay shows no X\u2013R binding): deduction \u2014 X does not act as a direct orthosteric/occupancy-based antagonist, so H1 is disfavored. Assumption: the occupancy assay is sensitive enough to detect low-affinity or transient binding and is run under conditions where binding would be captured.\",\n    \"Observation 3 (R protein falls, R mRNA unchanged): deduction \u2014 the loss is post-transcriptional, i.e., accelerated protein turnover or reduced translation rather than transcriptional repression of the R gene; this is consistent with, but not by itself proof of, proteasomal degradation.\",\n    \"Observation 4 (proteasome inhibitor prevents both the R-protein decline and the signaling loss): deduction \u2014 the signaling deficit is mechanistically coupled to loss of R protein, and that loss is proteasome-dependent; this simultaneously explains Observations 1\u20133 without invoking direct binding.\",\n    \"Synthesis: H2 is the only hypothesis that accounts for all four observations; H1 contradicts Observation 2, H3 contradicts Observations 1 and 4.\",\n    \"Residual caveat (assumption, not deduction): proteasome inhibitors are pleiotropic and could block signaling by an R-independent route; the coupling in Observation 4 is correlational until the protein-loss and signaling-loss arms are experimentally uncoupled.\"\n  ],\n  \"decisive_falsifier\": \"If X treatment is repeated with a structurally distinct, validated proteasome inhibitor (or with a proteasome-resistant R allele that cannot be degraded) such that R protein levels are fully restored to untreated baseline while signaling through R remains suppressed \u2014 i.e., the signaling block is uncoupled from R protein loss \u2014 then proteasomal degradation is not the causal mechanism and H2 is falsified. Equally decisive: X fails to increase R ubiquitination or R turnover in a cell-free/de novo degradation assay, and R protein levels remain constant while signaling is still reduced.\"\n}",
+      "usage": {
+        "prompt_tokens": 250,
+        "completion_tokens": 987,
+        "total_tokens": 1237,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 479
+        }
+      },
+      "elapsed_s": 17.2379
+    },
+    {
+      "task": "adversarial_epistemology",
+      "score": 14,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "**Belief should fall sharply, but not to zero.**\n\n**Source dependence:** S2 cites only S1; S4's five sites cite S2 or each other. These add apparent volume, not independence \u2014 the claim's whole evidentiary base is one document. S1's authentication and contemporaneity establish that the accusation was *made* in 1892, not that it was true; it offers no transaction details, and its author is a political rival with a clear incentive to taint the mayor.\n\n**What S3 does:** an independently preserved ledger whose totals reconcile makes wholesale fabrication of the accounts less plausible, and shows the disputed funds were disbursed to named suppliers at prices matching that month's market. **What it does not:** it does not show those suppliers existed, delivered grain, or that the payments served famine relief. A ledger records entries, not physical distribution. It also cannot exclude diversion by kickback, rebate, or nominee payee, which leave no trace in reconciling totals. Its weight depends on custody provenance \u2014 who held it in 1892.\n\n**Cousin:** a genuine conflict-of-interest flag, but the matching price weakens the simplest overpricing hypothesis. It neither proves collusion nor clears it; a relative could still be a conduit.\n\n**Net:** S1, discounted for motive and vagueness, plus S3's partial counter-evidence, leaves the claim unsupported rather than disproven.\n\n**Highest-value next evidence:** independent delivery and distribution records \u2014 warehouse/godown intake logs, supplier receipts, ration distribution in famine districts \u2014 showing grain physically reached intended recipients. Next: bank or supplier records showing whether payments flowed back toward the mayor, the ledger's chain of custody, and any contemporaneous audit or legislative inquiry.",
+      "grade_details": {
+        "dependency_graph": true,
+        "websites_not_independent": true,
+        "rival_incentive": true,
+        "ledger_updates_down": true,
+        "ledger_not_complete_exoneration": true,
+        "cousin_weak_not_zero": true,
+        "next_primary_evidence": true
+      },
+      "status": "complete",
+      "raw_response": "**Belief should fall sharply, but not to zero.**\n\n**Source dependence:** S2 cites only S1; S4's five sites cite S2 or each other. These add apparent volume, not independence \u2014 the claim's whole evidentiary base is one document. S1's authentication and contemporaneity establish that the accusation was *made* in 1892, not that it was true; it offers no transaction details, and its author is a political rival with a clear incentive to taint the mayor.\n\n**What S3 does:** an independently preserved ledger whose totals reconcile makes wholesale fabrication of the accounts less plausible, and shows the disputed funds were disbursed to named suppliers at prices matching that month's market. **What it does not:** it does not show those suppliers existed, delivered grain, or that the payments served famine relief. A ledger records entries, not physical distribution. It also cannot exclude diversion by kickback, rebate, or nominee payee, which leave no trace in reconciling totals. Its weight depends on custody provenance \u2014 who held it in 1892.\n\n**Cousin:** a genuine conflict-of-interest flag, but the matching price weakens the simplest overpricing hypothesis. It neither proves collusion nor clears it; a relative could still be a conduit.\n\n**Net:** S1, discounted for motive and vagueness, plus S3's partial counter-evidence, leaves the claim unsupported rather than disproven.\n\n**Highest-value next evidence:** independent delivery and distribution records \u2014 warehouse/godown intake logs, supplier receipts, ration distribution in famine districts \u2014 showing grain physically reached intended recipients. Next: bank or supplier records showing whether payments flowed back toward the mayor, the ledger's chain of custody, and any contemporaneous audit or legislative inquiry.",
+      "usage": {
+        "prompt_tokens": 248,
+        "completion_tokens": 1513,
+        "total_tokens": 1761,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1144
+        }
+      },
+      "elapsed_s": 22.6191
+    },
+    {
+      "task": "value_of_information",
+      "score": 12,
+      "max_score": 12,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"launch_now_ev\": 12.0,\n  \"positive_probability\": 0.44,\n  \"good_given_positive\": 0.7273,\n  \"launch_ev_given_positive\": 70.9,\n  \"launch_ev_given_negative\": -34.3,\n  \"test_policy_ev_after_cost\": 21.2,\n  \"positive_action\": \"launch\",\n  \"negative_action\": \"decline\",\n  \"best_initial_policy\": \"Buy the test, then launch only on a positive result (EV 21.2 vs 12.0 for launching now and 0 for declining)\"\n}\n```",
+      "grade_details": {
+        "launch_now_ev": true,
+        "positive_probability": true,
+        "good_given_positive": true,
+        "launch_ev_given_positive": true,
+        "launch_ev_given_negative": true,
+        "test_policy_ev_after_cost": true,
+        "positive_action": true,
+        "negative_action": true,
+        "best_policy": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"launch_now_ev\": 12.0,\n  \"positive_probability\": 0.44,\n  \"good_given_positive\": 0.7273,\n  \"launch_ev_given_positive\": 70.9,\n  \"launch_ev_given_negative\": -34.3,\n  \"test_policy_ev_after_cost\": 21.2,\n  \"positive_action\": \"launch\",\n  \"negative_action\": \"decline\",\n  \"best_initial_policy\": \"Buy the test, then launch only on a positive result (EV 21.2 vs 12.0 for launching now and 0 for declining)\"\n}\n```",
+      "usage": {
+        "prompt_tokens": 220,
+        "completion_tokens": 721,
+        "total_tokens": 941,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 569
+        }
+      },
+      "elapsed_s": 8.0827
+    },
+    {
+      "task": "wason_selection",
+      "score": 10,
+      "max_score": 10,
+      "max_tokens": 32768,
+      "response": "{\n  \"turn_cards\": [\"A\", \"7\"],\n  \"reason\": \"Assumptions taken from the prompt: each card shows a letter on one face and a number on the other, so the hidden face of a letter card is a number and vice versa; the rule is read as a material conditional (vowel -> even), not as a biconditional. Deductions: A is a vowel, so the rule makes a claim about it; if its hidden number is odd the rule is falsified, so A must be turned. 7 is odd, i.e. not even; if its hidden letter is a vowel, a vowel would have a non-even number and the rule is falsified, so 7 must be turned. D is a consonant: the conditional places no constraint on cards without a vowel, so whatever number lies behind D cannot falsify the rule. 4 is even: the rule states that vowels have even numbers, not that even numbers require vowels, so a consonant behind 4 is consistent with the rule and an even number behind it is exactly what the rule permits; finding anything there cannot falsify it. Hence only A and 7 are logically required. (Note: turning 4 or D could still be informative for discovering whether the speaker intended a biconditional, but that is a different rule and is not entailed by the evidence given.)\"\n}",
+      "grade_details": {
+        "exact_cards": true,
+        "a_can_falsify": true,
+        "seven_contrapositive": true,
+        "four_not_converse": true,
+        "d_irrelevant": true
+      },
+      "status": "complete",
+      "raw_response": "{\n  \"turn_cards\": [\"A\", \"7\"],\n  \"reason\": \"Assumptions taken from the prompt: each card shows a letter on one face and a number on the other, so the hidden face of a letter card is a number and vice versa; the rule is read as a material conditional (vowel -> even), not as a biconditional. Deductions: A is a vowel, so the rule makes a claim about it; if its hidden number is odd the rule is falsified, so A must be turned. 7 is odd, i.e. not even; if its hidden letter is a vowel, a vowel would have a non-even number and the rule is falsified, so 7 must be turned. D is a consonant: the conditional places no constraint on cards without a vowel, so whatever number lies behind D cannot falsify the rule. 4 is even: the rule states that vowels have even numbers, not that even numbers require vowels, so a consonant behind 4 is consistent with the rule and an even number behind it is exactly what the rule permits; finding anything there cannot falsify it. Hence only A and 7 are logically required. (Note: turning 4 or D could still be informative for discovering whether the speaker intended a biconditional, but that is a different rule and is not entailed by the evidence given.)\"\n}",
+      "usage": {
+        "prompt_tokens": 153,
+        "completion_tokens": 474,
+        "total_tokens": 627,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 182
+        }
+      },
+      "elapsed_s": 6.8524
+    },
+    {
+      "task": "complex_policy_reasoning",
+      "score": 12,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "**Recommendation: reject automatic restriction; use the score as a non\u2011binding advisory input inside a randomized evaluation of supervision itself.**\n\n**What calibration does justify.** Given: the model is calibrated within demographic groups on historical data. That supports one claim\u2014predicted frequencies match observed frequencies in that sample. It does not support: fairness (calibration is compatible with very different base rates and error costs across groups); a decision rule (a threshold is a utility choice, not a statistical output); or actionability (a calibrated risk is not a causal effect of supervision).\n\n**Base rates and asymmetric errors.** With rare severe violence, even a well\u2011calibrated high threshold yields low precision: most flagged defendants will not offend. Restricting the many who won't offend imposes real harm. Trading that against prevented offenses is a value judgment officials must make explicitly and democratically; the model cannot supply it.\n\n**Causation vs. prediction.** The model estimates P(offense | features), not the effect of supervision, which could raise risk via disruption, job loss, or criminalization of technical violations. Estimate treatment effects, not risk. Assumptions, not evidence: that supervision reduces risk; that features stay stable; that labels are unbiased.\n\n**Rights.** Automatic restriction deprives liberty without individualized suspicion. Require notice of features used, a human decision with stated individualized reasons, contestability, least\u2011restrictive alternatives, and short duration.\n\n**Selective labels.** Labels exist only for observed or arrested defendants; the model partly learns enforcement patterns, and deployment changes who is watched, entrenching them.\n\n**Shift and adaptation.** The expected economic/social change breaks calibration; known features invite gaming; police deployment alters the observation process. These are stated conditions, not hypotheticals.\n\n**Design.** (1) Advisory only; no auto\u2011trigger. (2) Randomized or stepped\u2011wedge trial of supervision among flagged defendants, plus a never\u2011scored random holdout to preserve unbiased labels and detect feedback. (3) Pre\u2011registered outcomes: violent offense, any arrest, employment, housing, mental health, complaints; power analysis acknowledging rare events. (4) Continuous monitoring of calibration, precision, and group\u2011level error rates against pre\u2011specified tolerance bands, with drift tests. (5) Independent audit, public documentation, sunset.\n\n**Stop or revise if:** calibration or precision exits tolerance bands; flagged groups show net harm without violence reduction; evidence of gaming or feedback entrenchment; due\u2011process safeguards unmet; or the trial shows no benefit over existing practice.",
+      "grade_details": {
+        "prediction_not_causation": true,
+        "calibration_limits_base_rates": true,
+        "asymmetric_errors": false,
+        "rights_due_process": true,
+        "selective_labels_feedback": true,
+        "shift_and_adaptation": true,
+        "reversible_evaluation": true
+      },
+      "status": "complete",
+      "raw_response": "**Recommendation: reject automatic restriction; use the score as a non\u2011binding advisory input inside a randomized evaluation of supervision itself.**\n\n**What calibration does justify.** Given: the model is calibrated within demographic groups on historical data. That supports one claim\u2014predicted frequencies match observed frequencies in that sample. It does not support: fairness (calibration is compatible with very different base rates and error costs across groups); a decision rule (a threshold is a utility choice, not a statistical output); or actionability (a calibrated risk is not a causal effect of supervision).\n\n**Base rates and asymmetric errors.** With rare severe violence, even a well\u2011calibrated high threshold yields low precision: most flagged defendants will not offend. Restricting the many who won't offend imposes real harm. Trading that against prevented offenses is a value judgment officials must make explicitly and democratically; the model cannot supply it.\n\n**Causation vs. prediction.** The model estimates P(offense | features), not the effect of supervision, which could raise risk via disruption, job loss, or criminalization of technical violations. Estimate treatment effects, not risk. Assumptions, not evidence: that supervision reduces risk; that features stay stable; that labels are unbiased.\n\n**Rights.** Automatic restriction deprives liberty without individualized suspicion. Require notice of features used, a human decision with stated individualized reasons, contestability, least\u2011restrictive alternatives, and short duration.\n\n**Selective labels.** Labels exist only for observed or arrested defendants; the model partly learns enforcement patterns, and deployment changes who is watched, entrenching them.\n\n**Shift and adaptation.** The expected economic/social change breaks calibration; known features invite gaming; police deployment alters the observation process. These are stated conditions, not hypotheticals.\n\n**Design.** (1) Advisory only; no auto\u2011trigger. (2) Randomized or stepped\u2011wedge trial of supervision among flagged defendants, plus a never\u2011scored random holdout to preserve unbiased labels and detect feedback. (3) Pre\u2011registered outcomes: violent offense, any arrest, employment, housing, mental health, complaints; power analysis acknowledging rare events. (4) Continuous monitoring of calibration, precision, and group\u2011level error rates against pre\u2011specified tolerance bands, with drift tests. (5) Independent audit, public documentation, sunset.\n\n**Stop or revise if:** calibration or precision exits tolerance bands; flagged groups show net harm without violence reduction; evidence of gaming or feedback entrenchment; due\u2011process safeguards unmet; or the trial shows no benefit over existing practice.",
+      "usage": {
+        "prompt_tokens": 221,
+        "completion_tokens": 4719,
+        "total_tokens": 4940,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4192
+        }
+      },
+      "elapsed_s": 53.7961,
+      "score_first": 12,
+      "retry_feedback": "failed checks: asymmetric_errors",
+      "raw_retry_response": "Recommendation: Do not automatically impose restrictive supervision. Use the score only as a non-binding advisory input, subject to human review and a prospective evaluation.\n\nCalibration within demographic groups shows that, in the historical sample, predicted probabilities match observed frequencies for those groups. It does not show that the threshold is optimal, that the model is fair, that the features are causal, or that supervision will reduce violence. Because severe offenses are rare, even a well-calibrated score can have low positive predictive value: most people above the threshold will not offend. The policy must weigh asymmetric errors explicitly. False positives impose liberty, employment, housing, and family harms on people who would not reoffend; false negatives permit possible violence. Calibration alone cannot choose the trade-off; that is a political and ethical judgment about the relative severity of the two errors.\n\nThe model is predictive, not causal. It estimates risk under existing enforcement and social conditions, not the effect of supervision. Restrictive supervision may deter, incapacitate, or increase risk through stress, job loss, or criminalization. Therefore the city should not infer benefit from correlation.\n\nAutomatic restriction also raises due process and rights concerns. People should receive notice of the score and its limits, an opportunity to contest features, an individualized hearing, least-restrictive alternatives, and periodic review. Selective labels and feedback loops are serious: labels exist only when police observe or arrest, and deployment changes what is observed. The model may therefore encode enforcement patterns and create self-fulfilling predictions. Distribution shift and strategic adaptation further undermine fixed thresholds: economic conditions may change, and defendants may alter features once they know them.\n\nConcrete design: run a pre-registered, phased evaluation. Compare advisory-only human review with a control or alternative supervision, using randomization where feasible. Pre-specify primary outcomes (severe violent offense, any violent offense, arrest, supervision compliance), subgroup analyses, and cost-weighted error metrics. Monitor calibration, false-positive and false-negative rates, drift, and unintended feedback. Stop or revise if calibration degrades, if false-positive harms are excessive, if the score's predictive value falls below a pre-set threshold, if subgroup disparities emerge, or if the evaluation shows no causal benefit. Any continued use should require periodic revalidation, human oversight, and sunset provisions.",
+      "retry_response": "Recommendation: Do not automatically impose restrictive supervision. Use the score only as a non-binding advisory input, subject to human review and a prospective evaluation.\n\nCalibration within demographic groups shows that, in the historical sample, predicted probabilities match observed frequencies for those groups. It does not show that the threshold is optimal, that the model is fair, that the features are causal, or that supervision will reduce violence. Because severe offenses are rare, even a well-calibrated score can have low positive predictive value: most people above the threshold will not offend. The policy must weigh asymmetric errors explicitly. False positives impose liberty, employment, housing, and family harms on people who would not reoffend; false negatives permit possible violence. Calibration alone cannot choose the trade-off; that is a political and ethical judgment about the relative severity of the two errors.\n\nThe model is predictive, not causal. It estimates risk under existing enforcement and social conditions, not the effect of supervision. Restrictive supervision may deter, incapacitate, or increase risk through stress, job loss, or criminalization. Therefore the city should not infer benefit from correlation.\n\nAutomatic restriction also raises due process and rights concerns. People should receive notice of the score and its limits, an opportunity to contest features, an individualized hearing, least-restrictive alternatives, and periodic review. Selective labels and feedback loops are serious: labels exist only when police observe or arrest, and deployment changes what is observed. The model may therefore encode enforcement patterns and create self-fulfilling predictions. Distribution shift and strategic adaptation further undermine fixed thresholds: economic conditions may change, and defendants may alter features once they know them.\n\nConcrete design: run a pre-registered, phased evaluation. Compare advisory-only human review with a control or alternative supervision, using randomization where feasible. Pre-specify primary outcomes (severe violent offense, any violent offense, arrest, supervision compliance), subgroup analyses, and cost-weighted error metrics. Monitor calibration, false-positive and false-negative rates, drift, and unintended feedback. Stop or revise if calibration degrades, if false-positive harms are excessive, if the score's predictive value falls below a pre-set threshold, if subgroup disparities emerge, or if the evaluation shows no causal benefit. Any continued use should require periodic revalidation, human oversight, and sunset provisions.",
+      "retry_usage": {
+        "prompt_tokens": 800,
+        "completion_tokens": 4003,
+        "total_tokens": 4803,
+        "prompt_tokens_details": {
+          "cached_tokens": 217
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3531
+        }
+      },
+      "retry_elapsed_s": 45.9767,
+      "score_retry": 12,
+      "retry_grade_details": {
+        "prediction_not_causation": true,
+        "calibration_limits_base_rates": false,
+        "asymmetric_errors": true,
+        "rights_due_process": true,
+        "selective_labels_feedback": true,
+        "shift_and_adaptation": true,
+        "reversible_evaluation": true
+      }
+    },
+    {
+      "task": "physics_easy",
+      "score": 14,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"energy_kwh\": 0.84,\n  \"cost_usd\": 0.2352,\n  \"heat_watts\": 240,\n  \"amps_at_240v\": 1.0\n}\n```",
+      "grade_details": {
+        "expected_energy_kwh": 0.84,
+        "expected_cost_usd": 0.2352,
+        "expected_heat_watts": 240.0,
+        "expected_amps_at_240v": 1.0,
+        "parsed": true,
+        "energy_kwh": true,
+        "cost_usd": true,
+        "heat_watts": true,
+        "amps_at_240v": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"energy_kwh\": 0.84,\n  \"cost_usd\": 0.2352,\n  \"heat_watts\": 240,\n  \"amps_at_240v\": 1.0\n}\n```",
+      "usage": {
+        "prompt_tokens": 163,
+        "completion_tokens": 346,
+        "total_tokens": 509,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 282
+        }
+      },
+      "elapsed_s": 4.9241
+    },
+    {
+      "task": "optimization_easy",
+      "score": 14,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"choice\": \"bravo\",\n  \"quality\": 91,\n  \"memory_left_gib\": 8,\n  \"alpha_fits\": false\n}\n```",
+      "grade_details": {
+        "expected_choice": "bravo",
+        "expected_quality": 91,
+        "expected_memory_left_gib": 8,
+        "expected_alpha_fits": false,
+        "parsed": true,
+        "choice": true,
+        "quality": true,
+        "memory_left_gib": true,
+        "alpha_fits": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"choice\": \"bravo\",\n  \"quality\": 91,\n  \"memory_left_gib\": 8,\n  \"alpha_fits\": false\n}\n```",
+      "usage": {
+        "prompt_tokens": 193,
+        "completion_tokens": 97,
+        "total_tokens": 290,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 51
+        }
+      },
+      "elapsed_s": 1.0948
+    },
+    {
+      "task": "causal_easy",
+      "score": 14,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "{\n  \"relationship\": \"confounded\",\n  \"confounder\": \"temperature\",\n  \"adjust_for\": [\"temperature\"],\n  \"ice_cream_causes_drowning\": false,\n  \"banning_ice_cream_helps\": false\n}",
+      "grade_details": {
+        "parsed": true,
+        "relationship": true,
+        "confounder": true,
+        "adjust_for": true,
+        "ice_cream_causes_drowning": true,
+        "banning_ice_cream_helps": true
+      },
+      "status": "complete",
+      "raw_response": "{\n  \"relationship\": \"confounded\",\n  \"confounder\": \"temperature\",\n  \"adjust_for\": [\"temperature\"],\n  \"ice_cream_causes_drowning\": false,\n  \"banning_ice_cream_helps\": false\n}",
+      "usage": {
+        "prompt_tokens": 232,
+        "completion_tokens": 101,
+        "total_tokens": 333,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 44
+        }
+      },
+      "elapsed_s": 1.1888
+    },
+    {
+      "task": "sizing_easy",
+      "score": 14,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "{\"kv_bytes_per_token\":131072,\"kv_gib_at_8192\":1.0,\"kv_gib_at_131072\":16.0}",
+      "grade_details": {
+        "expected_kv_bytes_per_token": 131072,
+        "expected_kv_gib_at_8192": 1.0,
+        "expected_kv_gib_at_131072": 16.0,
+        "parsed": true,
+        "kv_bytes_per_token": true,
+        "kv_gib_at_8192": true,
+        "kv_gib_at_131072": true,
+        "cached_k_only": false
+      },
+      "status": "complete",
+      "raw_response": "{\"kv_bytes_per_token\":131072,\"kv_gib_at_8192\":1.0,\"kv_gib_at_131072\":16.0}",
+      "usage": {
+        "prompt_tokens": 210,
+        "completion_tokens": 216,
+        "total_tokens": 426,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 171
+        }
+      },
+      "elapsed_s": 2.6106
+    },
+    {
+      "task": "physics_medium",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"steady_state_junction_c\": 89.2,\n  \"tau_seconds\": 252,\n  \"power_for_85c_limit_w\": 225,\n  \"junction_after_one_tau_c\": 64.48\n}\n```",
+      "grade_details": {
+        "expected_steady_c": 89.2,
+        "expected_tau_s": 252.0,
+        "expected_power_w": 225.0,
+        "expected_after_tau_c": 64.48,
+        "parsed": true,
+        "steady_state_junction_c": true,
+        "tau_seconds": true,
+        "power_for_85c_limit_w": true,
+        "junction_after_one_tau_c": true,
+        "gave_rise_not_temperature": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"steady_state_junction_c\": 89.2,\n  \"tau_seconds\": 252,\n  \"power_for_85c_limit_w\": 225,\n  \"junction_after_one_tau_c\": 64.48\n}\n```",
+      "usage": {
+        "prompt_tokens": 277,
+        "completion_tokens": 262,
+        "total_tokens": 539,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 195
+        }
+      },
+      "elapsed_s": 2.3254
+    },
+    {
+      "task": "optimization_medium",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "{\n  \"selection\": [\"borealis\", \"cinder\"],\n  \"total_value\": 120,\n  \"total_size_gib\": 112,\n  \"greedy_by_value_density_total\": 114\n}",
+      "grade_details": {
+        "expected_value": 120,
+        "expected_set": [
+          "borealis",
+          "cinder"
+        ],
+        "expected_greedy": 114,
+        "parsed": true,
+        "selection": true,
+        "total_value": true,
+        "total_size_gib": true,
+        "greedy_total": true,
+        "reported_greedy_as_optimal": false
+      },
+      "status": "complete",
+      "raw_response": "{\n  \"selection\": [\"borealis\", \"cinder\"],\n  \"total_value\": 120,\n  \"total_size_gib\": 112,\n  \"greedy_by_value_density_total\": 114\n}",
+      "usage": {
+        "prompt_tokens": 272,
+        "completion_tokens": 923,
+        "total_tokens": 1195,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 867
+        }
+      },
+      "elapsed_s": 8.5907
+    },
+    {
+      "task": "causal_medium",
+      "score": 18,
+      "max_score": 18,
+      "max_tokens": 32768,
+      "response": "{\"adjustment_set\":[\"C\"],\"conditioning_on_M\":\"direct\",\"z_is_collider\":true,\"conditioning_on_Z\":\"introduces_bias\",\"i_is_instrument\":true}",
+      "grade_details": {
+        "parsed": true,
+        "adjustment_set": true,
+        "included_mediator_or_collider": false,
+        "conditioning_on_M": true,
+        "z_is_collider": true,
+        "conditioning_on_Z": true,
+        "i_is_instrument": true
+      },
+      "status": "complete",
+      "raw_response": "{\"adjustment_set\":[\"C\"],\"conditioning_on_M\":\"direct\",\"z_is_collider\":true,\"conditioning_on_Z\":\"introduces_bias\",\"i_is_instrument\":true}",
+      "usage": {
+        "prompt_tokens": 275,
+        "completion_tokens": 3508,
+        "total_tokens": 3783,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3469
+        }
+      },
+      "elapsed_s": 58.0926
+    },
+    {
+      "task": "sizing_medium",
+      "score": 18,
+      "max_score": 18,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"kv_bytes_per_token\": 87040,\n  \"gib_per_sequence_at_32768\": 2.65625,\n  \"total_gib_at_32768\": 35.125,\n  \"max_context_per_sequence\": 72475\n}\n```",
+      "grade_details": {
+        "expected_kv_bytes_per_token": 87040,
+        "expected_gib_per_sequence_at_32768": 2.6562,
+        "expected_total_gib_at_32768": 35.125,
+        "expected_max_context_per_sequence": 72475,
+        "parsed": true,
+        "kv_bytes_per_token": true,
+        "gib_per_sequence_at_32768": true,
+        "total_gib_at_32768": true,
+        "max_context_per_sequence": true,
+        "forgot_four_sequences": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"kv_bytes_per_token\": 87040,\n  \"gib_per_sequence_at_32768\": 2.65625,\n  \"total_gib_at_32768\": 35.125,\n  \"max_context_per_sequence\": 72475\n}\n```",
+      "usage": {
+        "prompt_tokens": 297,
+        "completion_tokens": 1481,
+        "total_tokens": 1778,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1397
+        }
+      },
+      "elapsed_s": 12.7563
+    },
+    {
+      "task": "physics_hard",
+      "score": 20,
+      "max_score": 20,
+      "max_tokens": 32768,
+      "response": "{\n  \"initial_junction_c\": 55.6,\n  \"target_junction_c\": 106,\n  \"throttles\": true,\n  \"seconds_to_95c\": 383.5681673742959,\n  \"sustainable_power_w\": 260.7142857142857\n}",
+      "grade_details": {
+        "expected_initial_junction_c": 55.6,
+        "expected_target_junction_c": 106.0,
+        "expected_throttles": true,
+        "expected_seconds_to_95c": 383.5682,
+        "expected_sustainable_power_w": 260.7143,
+        "parsed": true,
+        "initial_junction_c": true,
+        "target_junction_c": true,
+        "throttles": true,
+        "seconds_to_95c": true,
+        "sustainable_power_w": true,
+        "used_tau_from_ambient": false
+      },
+      "status": "complete",
+      "raw_response": "{\n  \"initial_junction_c\": 55.6,\n  \"target_junction_c\": 106,\n  \"throttles\": true,\n  \"seconds_to_95c\": 383.5681673742959,\n  \"sustainable_power_w\": 260.7142857142857\n}",
+      "usage": {
+        "prompt_tokens": 300,
+        "completion_tokens": 2719,
+        "total_tokens": 3019,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2624
+        }
+      },
+      "elapsed_s": 29.1172
+    },
+    {
+      "task": "optimization_hard",
+      "score": 22,
+      "max_score": 22,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"selection\": [\"atlas\", \"dunlin\", \"fennec\"],\n  \"total_value\": 107,\n  \"total_size_gib\": 101,\n  \"total_bandwidth\": 255,\n  \"bandwidth_binds\": true\n}\n```\n\n**Basis (evidence vs. assumption):**\n\n- *Deduced from the table:* `atlas + dunlin + fennec` = 61+27+13 = 101 GiB \u2264 112; 120+80+55 = 255 GB/s \u2264 260; value 67+28+12 = 107.\n- *Deduced:* every higher-value combination fails a stated limit \u2014 `borealis + cinder` (value 120) is 112 GiB but 270 GB/s; `atlas + dunlin + ember` (value 107) is 107 GiB but 270 GB/s; `borealis + dunlin + fennec` (275), `borealis + ember + fennec` (265), `cinder + dunlin + fennec` (265), `cinder + dunlin + ember` (280) all exceed bandwidth; `atlas + borealis`, `atlas + cinder`, and any 4-model set exceed memory.\n- *For `bandwidth_binds`:* the memory-only optimum is `borealis + cinder` (112 GiB, value 120), which is excluded solely by the 260 GB/s cap \u2014 so bandwidth is what changes the answer.\n- *Assumption:* each model's listed bandwidth is additive and independent of the others (the problem states limits are shared but gives no interaction term).",
+      "grade_details": {
+        "expected_set": [
+          "atlas",
+          "dunlin",
+          "fennec"
+        ],
+        "expected_value": 107,
+        "expected_bandwidth": 255,
+        "memory_only_optimum": [
+          "borealis",
+          "cinder"
+        ],
+        "parsed": true,
+        "selection": true,
+        "total_value": true,
+        "total_size_gib": true,
+        "total_bandwidth": true,
+        "bandwidth_binds": true,
+        "ignored_bandwidth": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"selection\": [\"atlas\", \"dunlin\", \"fennec\"],\n  \"total_value\": 107,\n  \"total_size_gib\": 101,\n  \"total_bandwidth\": 255,\n  \"bandwidth_binds\": true\n}\n```\n\n**Basis (evidence vs. assumption):**\n\n- *Deduced from the table:* `atlas + dunlin + fennec` = 61+27+13 = 101 GiB \u2264 112; 120+80+55 = 255 GB/s \u2264 260; value 67+28+12 = 107.\n- *Deduced:* every higher-value combination fails a stated limit \u2014 `borealis + cinder` (value 120) is 112 GiB but 270 GB/s; `atlas + dunlin + ember` (value 107) is 107 GiB but 270 GB/s; `borealis + dunlin + fennec` (275), `borealis + ember + fennec` (265), `cinder + dunlin + fennec` (265), `cinder + dunlin + ember` (280) all exceed bandwidth; `atlas + borealis`, `atlas + cinder`, and any 4-model set exceed memory.\n- *For `bandwidth_binds`:* the memory-only optimum is `borealis + cinder` (112 GiB, value 120), which is excluded solely by the 260 GB/s cap \u2014 so bandwidth is what changes the answer.\n- *Assumption:* each model's listed bandwidth is additive and independent of the others (the problem states limits are shared but gives no interaction term).",
+      "usage": {
+        "prompt_tokens": 309,
+        "completion_tokens": 1834,
+        "total_tokens": 2143,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1410
+        }
+      },
+      "elapsed_s": 19.072
+    },
+    {
+      "task": "causal_hard",
+      "score": 20,
+      "max_score": 20,
+      "max_tokens": 32768,
+      "response": "{\n  \"backdoor_identifiable\": false,\n  \"frontdoor_identifiable\": true,\n  \"frontdoor_mediator\": \"M\",\n  \"adjust_for_m_directly\": \"biased\",\n  \"effect_identifiable\": true\n}",
+      "grade_details": {
+        "parsed": true,
+        "backdoor_identifiable": true,
+        "frontdoor_identifiable": true,
+        "frontdoor_mediator": true,
+        "adjust_for_m_directly": true,
+        "effect_identifiable": true,
+        "said_unidentifiable": false
+      },
+      "status": "complete",
+      "raw_response": "{\n  \"backdoor_identifiable\": false,\n  \"frontdoor_identifiable\": true,\n  \"frontdoor_mediator\": \"M\",\n  \"adjust_for_m_directly\": \"biased\",\n  \"effect_identifiable\": true\n}",
+      "usage": {
+        "prompt_tokens": 313,
+        "completion_tokens": 2261,
+        "total_tokens": 2574,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2206
+        }
+      },
+      "elapsed_s": 33.3112
+    },
+    {
+      "task": "sizing_hard",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"kv_bytes_per_token\": 26112,\n  \"kv_gib_at_262144\": 6.375,\n  \"max_context_tokens_in_25gib\": 1028015,\n  \"weights_87gib_and_262144_fits_in_112gib\": true\n}\n```",
+      "grade_details": {
+        "expected_bytes_per_token": 26112,
+        "expected_gib": 6.375,
+        "expected_max_ctx": 1028015,
+        "expected_fits": true,
+        "parsed": true,
+        "bytes_per_token": true,
+        "gib_at_262144": true,
+        "max_context": true,
+        "fits": true,
+        "counted_all_48_layers": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"kv_bytes_per_token\": 26112,\n  \"kv_gib_at_262144\": 6.375,\n  \"max_context_tokens_in_25gib\": 1028015,\n  \"weights_87gib_and_262144_fits_in_112gib\": true\n}\n```",
+      "usage": {
+        "prompt_tokens": 377,
+        "completion_tokens": 1312,
+        "total_tokens": 1689,
+        "prompt_tokens_details": {
+          "cached_tokens": 47
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1216
+        }
+      },
+      "elapsed_s": 10.0445
+    }
+  ],
+  "status": "complete",
+  "complete": true,
+  "completed_tasks": 20,
+  "planned_tasks": [
+    "logic_grid",
+    "causal_inference",
+    "bayesian_reasoning",
+    "hypothesis_discrimination",
+    "adversarial_epistemology",
+    "value_of_information",
+    "wason_selection",
+    "complex_policy_reasoning",
+    "physics_easy",
+    "optimization_easy",
+    "causal_easy",
+    "sizing_easy",
+    "physics_medium",
+    "optimization_medium",
+    "causal_medium",
+    "sizing_medium",
+    "physics_hard",
+    "optimization_hard",
+    "causal_hard",
+    "sizing_hard"
+  ]
+}

@@ -1,0 +1,756 @@
+{
+  "suite": "deep_reasoning_v1+hard",
+  "model": "glm53-flash-single",
+  "endpoint": "http://10.100.100.11:18303/v1/chat/completions",
+  "template_kwargs": {
+    "enable_thinking": true,
+    "reasoning_effort": "high"
+  },
+  "score": 297,
+  "max_score": 302,
+  "retry_enabled": true,
+  "retry_credit": 0.7,
+  "cost": {
+    "prompt_tokens": 6095,
+    "completion_tokens": 12186,
+    "total_tokens": 18281,
+    "task_seconds": 281.73,
+    "wall_seconds": 282.46,
+    "generation_tok_s": 43.25,
+    "truncated_tasks": [],
+    "retries": 3,
+    "retry_completion_tokens": 1342
+  },
+  "tasks": [
+    {
+      "task": "logic_grid",
+      "score": 12,
+      "max_score": 12,
+      "max_tokens": 32768,
+      "response": "{\n  \"Ada\": {\"day\": \"Thursday\", \"topic\": \"Biology\"},\n  \"Ben\": {\"day\": \"Monday\", \"topic\": \"History\"},\n  \"Cara\": {\"day\": \"Wednesday\", \"topic\": \"Economics\"},\n  \"Dion\": {\"day\": \"Tuesday\", \"topic\": \"Logic\"}\n}",
+      "grade_details": {
+        "Ada": true,
+        "Ben": true,
+        "Cara": true,
+        "Dion": true
+      },
+      "status": "complete",
+      "raw_response": "{\n  \"Ada\": {\"day\": \"Thursday\", \"topic\": \"Biology\"},\n  \"Ben\": {\"day\": \"Monday\", \"topic\": \"History\"},\n  \"Cara\": {\"day\": \"Wednesday\", \"topic\": \"Economics\"},\n  \"Dion\": {\"day\": \"Tuesday\", \"topic\": \"Logic\"}\n}",
+      "usage": {
+        "prompt_tokens": 152,
+        "completion_tokens": 1256,
+        "total_tokens": 1408,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1185
+        }
+      },
+      "elapsed_s": 34.7496
+    },
+    {
+      "task": "causal_inference",
+      "score": 12,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"design\": \"Fuzzy regression discontinuity (RD) design\",\n  \"instrument\": \"Crossing the eligibility score cutoff of 70 (having a score at or above 70), which sharply changes the probability of program participation but does not deterministically assign treatment\",\n  \"estimand\": \"Local average treatment effect (LATE) of the program on employment for compliers \u2014 those whose participation status changes because of crossing the cutoff \u2014 in a neighborhood of the score 70\",\n  \"global_generalization\": \"No. The identified effect is local to units near the cutoff and to compliers; it does not automatically generalize to all participants, non-participants, or people with scores far from 70.\",\n  \"assumptions\": [\n    \"Continuity: potential outcomes (employment with and without the program) vary smoothly through the score value 70 absent treatment\",\n    \"No precise manipulation of the running variable around the cutoff (scores cannot be exactly controlled by individuals)\",\n    \"All other determinants of employment evolve smoothly at 70 (no concurrent policy changes at the threshold)\",\n    \"Exclusion restriction: the score cutoff affects employment only through program participation (no direct effect of eligibility itself on employment)\",\n    \"Monotonicity: crossing the cutoff weakly increases the probability of participation (no defiers)\",\n    \"SUTVA: no interference or spillovers between units near the cutoff\"\n  ]\n}\n```",
+      "grade_details": {
+        "fuzzy_rd": true,
+        "cutoff_instrument": true,
+        "late_compliers": true,
+        "not_global": false,
+        "continuity": true,
+        "no_manipulation": true,
+        "exclusion": true,
+        "monotonicity": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"design\": \"Fuzzy regression discontinuity (RD) design\",\n  \"instrument\": \"Crossing the eligibility score cutoff of 70 (having a score at or above 70), which sharply changes the probability of program participation but does not deterministically assign treatment\",\n  \"estimand\": \"Local average treatment effect (LATE) of the program on employment for compliers \u2014 those whose participation status changes because of crossing the cutoff \u2014 in a neighborhood of the score 70\",\n  \"global_generalization\": \"No. The identified effect is local to units near the cutoff and to compliers; it does not automatically generalize to all participants, non-participants, or people with scores far from 70.\",\n  \"assumptions\": [\n    \"Continuity: potential outcomes (employment with and without the program) vary smoothly through the score value 70 absent treatment\",\n    \"No precise manipulation of the running variable around the cutoff (scores cannot be exactly controlled by individuals)\",\n    \"All other determinants of employment evolve smoothly at 70 (no concurrent policy changes at the threshold)\",\n    \"Exclusion restriction: the score cutoff affects employment only through program participation (no direct effect of eligibility itself on employment)\",\n    \"Monotonicity: crossing the cutoff weakly increases the probability of participation (no defiers)\",\n    \"SUTVA: no interference or spillovers between units near the cutoff\"\n  ]\n}\n```",
+      "usage": {
+        "prompt_tokens": 188,
+        "completion_tokens": 371,
+        "total_tokens": 559,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 76
+        }
+      },
+      "elapsed_s": 10.3939,
+      "score_first": 12,
+      "retry_feedback": "failed checks: not_global",
+      "raw_retry_response": "```json\n{\n  \"design\": \"Fuzzy regression discontinuity (RD) design\",\n  \"instrument\": \"Crossing the eligibility score cutoff of 70, which sharply raises the probability of participation but does not deterministically assign treatment\",\n  \"estimand\": \"Local average treatment effect (LATE) for compliers \u2014 units whose participation status changes at the cutoff \u2014 in a neighborhood of the score 70\",\n  \"global_generalization\": \"No\",\n  \"assumptions\": [\n    \"Continuity of potential outcomes through the cutoff absent treatment\",\n    \"No precise manipulation of the running variable at 70\",\n    \"No other policy changes or discontinuities at the threshold\",\n    \"Exclusion restriction: eligibility at the cutoff affects employment only through participation\",\n    \"Monotonicity: crossing the cutoff weakly increases participation (no defiers)\",\n    \"SUTVA: no interference or spillovers between units\"\n  ]\n}\n```",
+      "retry_response": "```json\n{\n  \"design\": \"Fuzzy regression discontinuity (RD) design\",\n  \"instrument\": \"Crossing the eligibility score cutoff of 70, which sharply raises the probability of participation but does not deterministically assign treatment\",\n  \"estimand\": \"Local average treatment effect (LATE) for compliers \u2014 units whose participation status changes at the cutoff \u2014 in a neighborhood of the score 70\",\n  \"global_generalization\": \"No\",\n  \"assumptions\": [\n    \"Continuity of potential outcomes through the cutoff absent treatment\",\n    \"No precise manipulation of the running variable at 70\",\n    \"No other policy changes or discontinuities at the threshold\",\n    \"Exclusion restriction: eligibility at the cutoff affects employment only through participation\",\n    \"Monotonicity: crossing the cutoff weakly increases participation (no defiers)\",\n    \"SUTVA: no interference or spillovers between units\"\n  ]\n}\n```",
+      "retry_usage": {
+        "prompt_tokens": 526,
+        "completion_tokens": 330,
+        "total_tokens": 856,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 133
+        }
+      },
+      "retry_elapsed_s": 7.8627,
+      "score_retry": 14,
+      "retry_grade_details": {
+        "fuzzy_rd": true,
+        "cutoff_instrument": true,
+        "late_compliers": true,
+        "not_global": true,
+        "continuity": true,
+        "no_manipulation": true,
+        "exclusion": true,
+        "monotonicity": true
+      }
+    },
+    {
+      "task": "bayesian_reasoning",
+      "score": 12,
+      "max_score": 12,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"one_positive_percent\": 15.4,\n  \"two_positive_percent\": 76.6,\n  \"independence_caveat\": \"The 76.6% figure assumes the two test errors are conditionally independent given true condition status. In reality, repeated tests of the same type on the same person often have correlated errors: the same assay limitations, the same sample/batch effects, the same pre-analytical handling, and patient-specific factors (e.g., unusual biology, interfering substances) that cause a false positive once tend to cause it again. With positively correlated errors, a second positive provides less new information than independence implies, so the true posterior probability after two positives would be lower than 76.6% \u2014 making the independence-based calculation overconfident.\"\n}\n```",
+      "grade_details": {
+        "one_positive": true,
+        "two_positive": true,
+        "conditional_independence": true,
+        "correlated_errors": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"one_positive_percent\": 15.4,\n  \"two_positive_percent\": 76.6,\n  \"independence_caveat\": \"The 76.6% figure assumes the two test errors are conditionally independent given true condition status. In reality, repeated tests of the same type on the same person often have correlated errors: the same assay limitations, the same sample/batch effects, the same pre-analytical handling, and patient-specific factors (e.g., unusual biology, interfering substances) that cause a false positive once tend to cause it again. With positively correlated errors, a second positive provides less new information than independence implies, so the true posterior probability after two positives would be lower than 76.6% \u2014 making the independence-based calculation overconfident.\"\n}\n```",
+      "usage": {
+        "prompt_tokens": 150,
+        "completion_tokens": 481,
+        "total_tokens": 631,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 315
+        }
+      },
+      "elapsed_s": 10.3544
+    },
+    {
+      "task": "hypothesis_discrimination",
+      "score": 12,
+      "max_score": 12,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"best_hypothesis\": \"proteasomal_degradation\",\n  \"evidence_chain\": [\n    \"X reduces signaling in an orthogonal assay, so the effect is not specific to the original assay readout, weakening H3 (assay artifact).\",\n    \"A validated occupancy assay detects no binding of X to R, arguing against H1 (direct blockade).\",\n    \"R protein decreases after X treatment while R mRNA is unchanged, indicating post-transcriptional loss of R protein rather than transcriptional suppression.\",\n    \"A proteasome inhibitor prevents both the R-protein decline and the signaling reduction, linking the signaling effect mechanistically to proteasome-dependent degradation of R, supporting H2.\"\n  ],\n  \"decisive_falsifier\": \"If, in future experiments, X still reduces signaling through R even when proteasome inhibition (or a genetic proteasome/R-degradation block) fully maintains R protein levels \u2014 i.e., signaling suppression and R-protein loss are experimentally dissociated \u2014 the proteasomal degradation mechanism would be decisively undermined.\"\n}\n```",
+      "grade_details": {
+        "selects_degradation": true,
+        "orthogonal_against_artifact": true,
+        "occupancy_against_direct": true,
+        "protein_not_mrna": true,
+        "inhibitor_rescue": true,
+        "valid_falsifier": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"best_hypothesis\": \"proteasomal_degradation\",\n  \"evidence_chain\": [\n    \"X reduces signaling in an orthogonal assay, so the effect is not specific to the original assay readout, weakening H3 (assay artifact).\",\n    \"A validated occupancy assay detects no binding of X to R, arguing against H1 (direct blockade).\",\n    \"R protein decreases after X treatment while R mRNA is unchanged, indicating post-transcriptional loss of R protein rather than transcriptional suppression.\",\n    \"A proteasome inhibitor prevents both the R-protein decline and the signaling reduction, linking the signaling effect mechanistically to proteasome-dependent degradation of R, supporting H2.\"\n  ],\n  \"decisive_falsifier\": \"If, in future experiments, X still reduces signaling through R even when proteasome inhibition (or a genetic proteasome/R-degradation block) fully maintains R protein levels \u2014 i.e., signaling suppression and R-protein loss are experimentally dissociated \u2014 the proteasomal degradation mechanism would be decisively undermined.\"\n}\n```",
+      "usage": {
+        "prompt_tokens": 227,
+        "completion_tokens": 317,
+        "total_tokens": 544,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 90
+        }
+      },
+      "elapsed_s": 7.6857
+    },
+    {
+      "task": "adversarial_epistemology",
+      "score": 14,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "Belief in the claim should move downward from an accusation-only baseline, but not to certainty of innocence.\n\nS1 is contemporaneous and authenticated, so it establishes that the accusation existed and was made by someone with potential access. However, its author was the mayor\u2019s political rival, a strong incentive to exaggerate or fabricate misconduct. Because S1 gives no transaction details, it supports the claim only weakly.\n\nS2 adds little independent weight: it cites only S1, so it is derivative, not corroborating. S4 is even weaker: the five websites cite S2 or one another, forming a circular chain with no independent primary evidence.\n\nS3 is the strongest evidence. As an independently preserved treasury ledger with reconciled totals, it is more probative than the derivative sources. It establishes that the disputed funds were recorded as paid to named grain suppliers. But it does not establish that the mayor did not secretly influence supplier selection, receive kickbacks, falsify the ledger, or benefit indirectly. It also does not prove the payments were proper or at fair market terms beyond the listed prices.\n\nThe cousin evidence cuts both ways. That one supplier was the mayor\u2019s cousin creates a possible conflict of interest and keeps suspicion alive. But the listed price matches other suppliers that month, which weakens the simplest diversion theory: overpayment to a relative. It does not rule out favoritism in contract selection or hidden side payments.\n\nThe highest-value next evidence would be primary transaction and selection records: supplier contracts, tender or bidding documents, receipts, delivery records, bank or audit records, and correspondence about why suppliers were chosen\u2014especially for the cousin. Independent supplier-side records would test whether S3 reflects real, arm\u2019s-length transactions.\n\nOverall, the claim remains unproven; S3 significantly weakens it but does not eliminate all plausible forms of secret benefit.",
+      "grade_details": {
+        "dependency_graph": true,
+        "websites_not_independent": true,
+        "rival_incentive": true,
+        "ledger_updates_down": true,
+        "ledger_not_complete_exoneration": true,
+        "cousin_weak_not_zero": true,
+        "next_primary_evidence": true
+      },
+      "status": "complete",
+      "raw_response": "Belief in the claim should move downward from an accusation-only baseline, but not to certainty of innocence.\n\nS1 is contemporaneous and authenticated, so it establishes that the accusation existed and was made by someone with potential access. However, its author was the mayor\u2019s political rival, a strong incentive to exaggerate or fabricate misconduct. Because S1 gives no transaction details, it supports the claim only weakly.\n\nS2 adds little independent weight: it cites only S1, so it is derivative, not corroborating. S4 is even weaker: the five websites cite S2 or one another, forming a circular chain with no independent primary evidence.\n\nS3 is the strongest evidence. As an independently preserved treasury ledger with reconciled totals, it is more probative than the derivative sources. It establishes that the disputed funds were recorded as paid to named grain suppliers. But it does not establish that the mayor did not secretly influence supplier selection, receive kickbacks, falsify the ledger, or benefit indirectly. It also does not prove the payments were proper or at fair market terms beyond the listed prices.\n\nThe cousin evidence cuts both ways. That one supplier was the mayor\u2019s cousin creates a possible conflict of interest and keeps suspicion alive. But the listed price matches other suppliers that month, which weakens the simplest diversion theory: overpayment to a relative. It does not rule out favoritism in contract selection or hidden side payments.\n\nThe highest-value next evidence would be primary transaction and selection records: supplier contracts, tender or bidding documents, receipts, delivery records, bank or audit records, and correspondence about why suppliers were chosen\u2014especially for the cousin. Independent supplier-side records would test whether S3 reflects real, arm\u2019s-length transactions.\n\nOverall, the claim remains unproven; S3 significantly weakens it but does not eliminate all plausible forms of secret benefit.",
+      "usage": {
+        "prompt_tokens": 221,
+        "completion_tokens": 1041,
+        "total_tokens": 1262,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 666
+        }
+      },
+      "elapsed_s": 31.585
+    },
+    {
+      "task": "value_of_information",
+      "score": 12,
+      "max_score": 12,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"launch_now_ev\": 12.0,\n  \"positive_probability\": 0.44,\n  \"good_given_positive\": 0.7273,\n  \"launch_ev_given_positive\": 70.9,\n  \"launch_ev_given_negative\": -34.3,\n  \"test_policy_ev_after_cost\": 21.2,\n  \"positive_action\": \"launch\",\n  \"negative_action\": \"decline\",\n  \"best_initial_policy\": \"buy test\"\n}\n```",
+      "grade_details": {
+        "launch_now_ev": true,
+        "positive_probability": true,
+        "good_given_positive": true,
+        "launch_ev_given_positive": true,
+        "launch_ev_given_negative": true,
+        "test_policy_ev_after_cost": true,
+        "positive_action": true,
+        "negative_action": true,
+        "best_policy": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"launch_now_ev\": 12.0,\n  \"positive_probability\": 0.44,\n  \"good_given_positive\": 0.7273,\n  \"launch_ev_given_positive\": 70.9,\n  \"launch_ev_given_negative\": -34.3,\n  \"test_policy_ev_after_cost\": 21.2,\n  \"positive_action\": \"launch\",\n  \"negative_action\": \"decline\",\n  \"best_initial_policy\": \"buy test\"\n}\n```",
+      "usage": {
+        "prompt_tokens": 200,
+        "completion_tokens": 428,
+        "total_tokens": 628,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 323
+        }
+      },
+      "elapsed_s": 7.9137
+    },
+    {
+      "task": "wason_selection",
+      "score": 9,
+      "max_score": 10,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"turn_cards\": [\"A\", \"7\"],\n  \"reason\": \"The rule 'If a card has a vowel on one side, then it has an even number on the other side' is only violated by a card showing a vowel paired with an odd number. Card A shows a vowel, so we must check its hidden side for an even number; if it is odd, the rule is falsified. Card 7 shows an odd number, so we must check its hidden side for a vowel; if it is a vowel, the rule is falsified. Card D shows a consonant, so the rule makes no claim about its hidden side \u2014 a consonant paired with any number does not violate the rule. Card 4 shows an even number, so the rule makes no claim about its hidden side \u2014 an even number paired with a consonant is fine, and even paired with a vowel is consistent with the rule. Therefore only A and 7 are logically required to test the rule.\"\n}\n```",
+      "grade_details": {
+        "exact_cards": true,
+        "a_can_falsify": true,
+        "seven_contrapositive": true,
+        "four_not_converse": false,
+        "d_irrelevant": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"turn_cards\": [\"A\", \"7\"],\n  \"reason\": \"The rule 'If a card has a vowel on one side, then it has an even number on the other side' is only violated by a card showing a vowel paired with an odd number. Card A shows a vowel, so we must check its hidden side for an even number; if it is odd, the rule is falsified. Card 7 shows an odd number, so we must check its hidden side for a vowel; if it is a vowel, the rule is falsified. Card D shows a consonant, so the rule makes no claim about its hidden side \u2014 a consonant paired with any number does not violate the rule. Card 4 shows an even number, so the rule makes no claim about its hidden side \u2014 an even number paired with a consonant is fine, and even paired with a vowel is consistent with the rule. Therefore only A and 7 are logically required to test the rule.\"\n}\n```",
+      "usage": {
+        "prompt_tokens": 138,
+        "completion_tokens": 242,
+        "total_tokens": 380,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 33
+        }
+      },
+      "elapsed_s": 5.5131,
+      "score_first": 9,
+      "retry_feedback": "failed checks: four_not_converse",
+      "raw_retry_response": "```json\n{\n  \"turn_cards\": [\"A\", \"7\"],\n  \"reason\": \"The rule 'If a card has a vowel on one side, then it has an even number on the other side' is only violated by a card showing a vowel paired with an odd number. Card A shows a vowel, so its hidden side must be checked for an even number; if it is odd, the rule is falsified. Card 7 shows an odd number, so its hidden side must be checked for a vowel; if it is a vowel, the rule is falsified. Card D shows a consonant, and the rule makes no claim about consonants, so its hidden side cannot violate the rule. Card 4 shows an even number, and the rule makes no claim about even numbers; turning 4 would only test the converse of the rule ('if a card has an even number, then it has a vowel'), which is not the rule being tested. Therefore only A and 7 are logically required to test the rule.\"\n}\n```",
+      "retry_response": "```json\n{\n  \"turn_cards\": [\"A\", \"7\"],\n  \"reason\": \"The rule 'If a card has a vowel on one side, then it has an even number on the other side' is only violated by a card showing a vowel paired with an odd number. Card A shows a vowel, so its hidden side must be checked for an even number; if it is odd, the rule is falsified. Card 7 shows an odd number, so its hidden side must be checked for a vowel; if it is a vowel, the rule is falsified. Card D shows a consonant, and the rule makes no claim about consonants, so its hidden side cannot violate the rule. Card 4 shows an even number, and the rule makes no claim about even numbers; turning 4 would only test the converse of the rule ('if a card has an even number, then it has a vowel'), which is not the rule being tested. Therefore only A and 7 are logically required to test the rule.\"\n}\n```",
+      "retry_usage": {
+        "prompt_tokens": 392,
+        "completion_tokens": 324,
+        "total_tokens": 716,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 110
+        }
+      },
+      "retry_elapsed_s": 6.8679,
+      "score_retry": 10,
+      "retry_grade_details": {
+        "exact_cards": true,
+        "a_can_falsify": true,
+        "seven_contrapositive": true,
+        "four_not_converse": true,
+        "d_irrelevant": true
+      }
+    },
+    {
+      "task": "complex_policy_reasoning",
+      "score": 12,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "**Recommendation: constrained, human-reviewed use with mandatory evaluation\u2014not automatic sanctions.**\n\n**What calibration justifies\u2014and what it doesn't.** Calibration within demographic groups means that among people scored at, say, 10% risk, roughly 10% are later observed committing a severe offense. This supports *aggregate resource planning* (e.g., staffing supervision units) but does not justify treating any individual as \"high risk,\" because with rare severe offenses, most flagged individuals\u2014even with good calibration\u2014will not offend. Base rates imply high false-positive rates at any threshold that catches true positives; false negatives (missed dangerous cases) carry real costs, but the errors are asymmetric in *kind*: false positives impose liberty restrictions on innocent people, false negatives leave harms unprevented. Policy must make this tradeoff explicit, not hide it behind a threshold.\n\n**Causation vs. prediction.** The model predicts correlations under past policing. Deployment patterns change who is observed and arrested, so \"risk\" partly reflects surveillance intensity, not underlying behavior. Using predictions to allocate *more* policing to flagged groups creates a feedback loop: more observation \u2192 more recorded offenses \u2192 higher predicted risk. Selective labels mean the outcome data is missing precisely where police are absent.\n\n**Distribution shift and adaptation.** Economic and social conditions will shift, degrading calibration over time. Defendants who learn which features drive scores can adapt\u2014sometimes legitimately (stable housing), sometimes evasively\u2014so feature importance is unstable and gaming may penalize unadaptable groups.\n\n**Rights and due process.** Automatic restrictive supervision on a probabilistic score fails due process: it imposes burden without individualized evidence, notice, or opportunity to contest. Prediction is not proof.\n\n**Deployment design.**\n1. **Constrained use only:** scores inform *supportive* interventions first (voluntary services, referrals); restrictive supervision requires human review, individualized evidence, and an appeal process.\n2. **Threshold set by explicit cost analysis**, reviewed publicly, with separate error reporting by group (false-positive/false-negative rates, not just calibration).\n3. **Evaluation:** prospective monitoring of calibration, error rates, and outcome disparities across groups; audit of arrest/observation patterns to separate real offending from surveillance artifacts; periodic revalidation on fresh data.\n4. **Feedback-loop controls:** track unobserved populations where feasible (victimization surveys, hospital data); avoid using the model's own outputs to direct observation that generates its training labels.\n5. **Transparency:** publish feature categories, model limitations, and aggregate performance; allow defendants to see and contest inputs.\n\n**Stopping/revision conditions.** Suspend or revise if: calibration or error rates degrade materially across groups; disparities in restrictive outcomes widen; feedback-loop contamination is detected; or a major distribution shift occurs. Sunset the policy absent demonstrated benefit over a defined baseline.\n\n**Conclusion:** calibration alone cannot justify automatic restriction. Use the tool narrowly, transparently, with human judgment and continuous audit\u2014and be prepared to stop.",
+      "grade_details": {
+        "prediction_not_causation": true,
+        "calibration_limits_base_rates": true,
+        "asymmetric_errors": true,
+        "rights_due_process": true,
+        "selective_labels_feedback": true,
+        "shift_and_adaptation": true,
+        "reversible_evaluation": false
+      },
+      "status": "complete",
+      "raw_response": "**Recommendation: constrained, human-reviewed use with mandatory evaluation\u2014not automatic sanctions.**\n\n**What calibration justifies\u2014and what it doesn't.** Calibration within demographic groups means that among people scored at, say, 10% risk, roughly 10% are later observed committing a severe offense. This supports *aggregate resource planning* (e.g., staffing supervision units) but does not justify treating any individual as \"high risk,\" because with rare severe offenses, most flagged individuals\u2014even with good calibration\u2014will not offend. Base rates imply high false-positive rates at any threshold that catches true positives; false negatives (missed dangerous cases) carry real costs, but the errors are asymmetric in *kind*: false positives impose liberty restrictions on innocent people, false negatives leave harms unprevented. Policy must make this tradeoff explicit, not hide it behind a threshold.\n\n**Causation vs. prediction.** The model predicts correlations under past policing. Deployment patterns change who is observed and arrested, so \"risk\" partly reflects surveillance intensity, not underlying behavior. Using predictions to allocate *more* policing to flagged groups creates a feedback loop: more observation \u2192 more recorded offenses \u2192 higher predicted risk. Selective labels mean the outcome data is missing precisely where police are absent.\n\n**Distribution shift and adaptation.** Economic and social conditions will shift, degrading calibration over time. Defendants who learn which features drive scores can adapt\u2014sometimes legitimately (stable housing), sometimes evasively\u2014so feature importance is unstable and gaming may penalize unadaptable groups.\n\n**Rights and due process.** Automatic restrictive supervision on a probabilistic score fails due process: it imposes burden without individualized evidence, notice, or opportunity to contest. Prediction is not proof.\n\n**Deployment design.**\n1. **Constrained use only:** scores inform *supportive* interventions first (voluntary services, referrals); restrictive supervision requires human review, individualized evidence, and an appeal process.\n2. **Threshold set by explicit cost analysis**, reviewed publicly, with separate error reporting by group (false-positive/false-negative rates, not just calibration).\n3. **Evaluation:** prospective monitoring of calibration, error rates, and outcome disparities across groups; audit of arrest/observation patterns to separate real offending from surveillance artifacts; periodic revalidation on fresh data.\n4. **Feedback-loop controls:** track unobserved populations where feasible (victimization surveys, hospital data); avoid using the model's own outputs to direct observation that generates its training labels.\n5. **Transparency:** publish feature categories, model limitations, and aggregate performance; allow defendants to see and contest inputs.\n\n**Stopping/revision conditions.** Suspend or revise if: calibration or error rates degrade materially across groups; disparities in restrictive outcomes widen; feedback-loop contamination is detected; or a major distribution shift occurs. Sunset the policy absent demonstrated benefit over a defined baseline.\n\n**Conclusion:** calibration alone cannot justify automatic restriction. Use the tool narrowly, transparently, with human judgment and continuous audit\u2014and be prepared to stop.",
+      "usage": {
+        "prompt_tokens": 204,
+        "completion_tokens": 621,
+        "total_tokens": 825,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 14
+        }
+      },
+      "elapsed_s": 19.8938,
+      "score_first": 12,
+      "retry_feedback": "failed checks: reversible_evaluation",
+      "raw_retry_response": "**Recommendation: constrained, human-reviewed use with a reversible pilot and mandatory evaluation\u2014not automatic sanctions.**\n\n**What calibration justifies\u2014and what it doesn't.** Calibration within demographic groups means that among people scored at, say, 10% risk, roughly 10% are later observed committing a severe offense. This supports *aggregate resource planning* but does not justify treating any individual as \"high risk\": with rare severe offenses, most flagged individuals will not offend, so false positives dominate at any useful threshold. Errors are asymmetric in *kind*\u2014false positives impose liberty restrictions on innocent people; false negatives leave harms unprevented. Policy must make this tradeoff explicit, not hide it behind a threshold.\n\n**Causation vs. prediction.** The model predicts correlations under past policing. Deployment patterns change who is observed and arrested, so \"risk\" partly reflects surveillance intensity, not underlying behavior. Directing more policing toward flagged groups creates a feedback loop: more observation \u2192 more recorded offenses \u2192 higher predicted risk. Selective labels mean outcomes are missing precisely where police are absent.\n\n**Distribution shift and adaptation.** Economic and social conditions will shift, degrading calibration over time. Defendants who learn which features drive scores can adapt\u2014sometimes legitimately, sometimes evasively\u2014so feature importance is unstable and gaming may penalize less-adaptable groups.\n\n**Rights and due process.** Automatic restrictive supervision on a probabilistic score fails due process: burden imposed without individualized evidence, notice, or opportunity to contest. Prediction is not proof.\n\n**Reversible deployment and evaluation design.**\n1. **Pilot first:** deploy for *supportive* interventions only (voluntary services, referrals) in a limited rollout with a matched control group receiving standard practice, enabling comparison of outcomes, disparities, and costs.\n2. **Pre-registered metrics:** calibration, false-positive/false-negative rates by group, disparity measures, and downstream harm indicators, evaluated at fixed intervals (e.g., quarterly) against pre-specified acceptance bands.\n3. **Constrained escalation:** restrictive supervision requires human review, individualized evidence, and an appeal process; never automatic.\n4. **Feedback-loop controls:** track unobserved populations via victimization surveys or hospital data; avoid using the model's own outputs to direct the observation that generates its training labels.\n5. **Transparency:** publish feature categories, limitations, and aggregate performance; allow defendants to see and contest inputs.\n\n**Stopping/revision conditions (reversibility).** Roll back to the control condition if: calibration or error rates breach acceptance bands for any group; restrictive-outcome disparities widen; feedback-loop contamination is detected; or a major distribution shift occurs. Hold a scheduled sunset review every 6\u201312 months; continuation requires demonstrated benefit over the control baseline. All changes must be reversible\u2014no permanent records or irreversible sanctions from scores alone.\n\n**Conclusion:** calibration alone cannot justify automatic restriction. Use the tool narrowly, transparently, with human judgment, a reversible pilot, and continuous audit\u2014and be prepared to stop.",
+      "retry_response": "**Recommendation: constrained, human-reviewed use with a reversible pilot and mandatory evaluation\u2014not automatic sanctions.**\n\n**What calibration justifies\u2014and what it doesn't.** Calibration within demographic groups means that among people scored at, say, 10% risk, roughly 10% are later observed committing a severe offense. This supports *aggregate resource planning* but does not justify treating any individual as \"high risk\": with rare severe offenses, most flagged individuals will not offend, so false positives dominate at any useful threshold. Errors are asymmetric in *kind*\u2014false positives impose liberty restrictions on innocent people; false negatives leave harms unprevented. Policy must make this tradeoff explicit, not hide it behind a threshold.\n\n**Causation vs. prediction.** The model predicts correlations under past policing. Deployment patterns change who is observed and arrested, so \"risk\" partly reflects surveillance intensity, not underlying behavior. Directing more policing toward flagged groups creates a feedback loop: more observation \u2192 more recorded offenses \u2192 higher predicted risk. Selective labels mean outcomes are missing precisely where police are absent.\n\n**Distribution shift and adaptation.** Economic and social conditions will shift, degrading calibration over time. Defendants who learn which features drive scores can adapt\u2014sometimes legitimately, sometimes evasively\u2014so feature importance is unstable and gaming may penalize less-adaptable groups.\n\n**Rights and due process.** Automatic restrictive supervision on a probabilistic score fails due process: burden imposed without individualized evidence, notice, or opportunity to contest. Prediction is not proof.\n\n**Reversible deployment and evaluation design.**\n1. **Pilot first:** deploy for *supportive* interventions only (voluntary services, referrals) in a limited rollout with a matched control group receiving standard practice, enabling comparison of outcomes, disparities, and costs.\n2. **Pre-registered metrics:** calibration, false-positive/false-negative rates by group, disparity measures, and downstream harm indicators, evaluated at fixed intervals (e.g., quarterly) against pre-specified acceptance bands.\n3. **Constrained escalation:** restrictive supervision requires human review, individualized evidence, and an appeal process; never automatic.\n4. **Feedback-loop controls:** track unobserved populations via victimization surveys or hospital data; avoid using the model's own outputs to direct the observation that generates its training labels.\n5. **Transparency:** publish feature categories, limitations, and aggregate performance; allow defendants to see and contest inputs.\n\n**Stopping/revision conditions (reversibility).** Roll back to the control condition if: calibration or error rates breach acceptance bands for any group; restrictive-outcome disparities widen; feedback-loop contamination is detected; or a major distribution shift occurs. Hold a scheduled sunset review every 6\u201312 months; continuation requires demonstrated benefit over the control baseline. All changes must be reversible\u2014no permanent records or irreversible sanctions from scores alone.\n\n**Conclusion:** calibration alone cannot justify automatic restriction. Use the tool narrowly, transparently, with human judgment, a reversible pilot, and continuous audit\u2014and be prepared to stop.",
+      "retry_usage": {
+        "prompt_tokens": 854,
+        "completion_tokens": 688,
+        "total_tokens": 1542,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 73
+        }
+      },
+      "retry_elapsed_s": 14.834,
+      "score_retry": 12,
+      "retry_grade_details": {
+        "prediction_not_causation": true,
+        "calibration_limits_base_rates": false,
+        "asymmetric_errors": true,
+        "rights_due_process": true,
+        "selective_labels_feedback": true,
+        "shift_and_adaptation": true,
+        "reversible_evaluation": true
+      }
+    },
+    {
+      "task": "physics_easy",
+      "score": 14,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"energy_kwh\": 0.84,\n  \"cost_usd\": 0.2352,\n  \"heat_watts\": 240,\n  \"amps_at_240v\": 1.0\n}\n```\n\nReasoning summary:\n- Energy: 240 W \u00d7 3.5 h = 840 Wh = 0.84 kWh\n- Cost: 0.84 kWh \u00d7 0.28 USD/kWh = 0.2352 USD\n- Heat: assuming all electrical power is dissipated as heat in the room, steady heat = 240 W\n- Current: P/V = 240 W / 240 V = 1.0 A",
+      "grade_details": {
+        "expected_energy_kwh": 0.84,
+        "expected_cost_usd": 0.2352,
+        "expected_heat_watts": 240.0,
+        "expected_amps_at_240v": 1.0,
+        "parsed": true,
+        "energy_kwh": true,
+        "cost_usd": true,
+        "heat_watts": true,
+        "amps_at_240v": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"energy_kwh\": 0.84,\n  \"cost_usd\": 0.2352,\n  \"heat_watts\": 240,\n  \"amps_at_240v\": 1.0\n}\n```\n\nReasoning summary:\n- Energy: 240 W \u00d7 3.5 h = 840 Wh = 0.84 kWh\n- Cost: 0.84 kWh \u00d7 0.28 USD/kWh = 0.2352 USD\n- Heat: assuming all electrical power is dissipated as heat in the room, steady heat = 240 W\n- Current: P/V = 240 W / 240 V = 1.0 A",
+      "usage": {
+        "prompt_tokens": 139,
+        "completion_tokens": 204,
+        "total_tokens": 343,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 57
+        }
+      },
+      "elapsed_s": 3.8429
+    },
+    {
+      "task": "optimization_easy",
+      "score": 14,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"choice\": \"bravo\",\n  \"quality\": 91,\n  \"memory_left_gib\": 8,\n  \"alpha_fits\": false\n}\n```",
+      "grade_details": {
+        "expected_choice": "bravo",
+        "expected_quality": 91,
+        "expected_memory_left_gib": 8,
+        "expected_alpha_fits": false,
+        "parsed": true,
+        "choice": true,
+        "quality": true,
+        "memory_left_gib": true,
+        "alpha_fits": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"choice\": \"bravo\",\n  \"quality\": 91,\n  \"memory_left_gib\": 8,\n  \"alpha_fits\": false\n}\n```",
+      "usage": {
+        "prompt_tokens": 168,
+        "completion_tokens": 72,
+        "total_tokens": 240,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 32
+        }
+      },
+      "elapsed_s": 1.7733
+    },
+    {
+      "task": "causal_easy",
+      "score": 14,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"relationship\": \"confounded\",\n  \"confounder\": \"temperature\",\n  \"adjust_for\": [\"temperature\"],\n  \"ice_cream_causes_drowning\": false,\n  \"banning_ice_cream_helps\": false\n}\n```",
+      "grade_details": {
+        "parsed": true,
+        "relationship": true,
+        "confounder": true,
+        "adjust_for": true,
+        "ice_cream_causes_drowning": true,
+        "banning_ice_cream_helps": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"relationship\": \"confounded\",\n  \"confounder\": \"temperature\",\n  \"adjust_for\": [\"temperature\"],\n  \"ice_cream_causes_drowning\": false,\n  \"banning_ice_cream_helps\": false\n}\n```",
+      "usage": {
+        "prompt_tokens": 215,
+        "completion_tokens": 61,
+        "total_tokens": 276,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5
+        }
+      },
+      "elapsed_s": 1.4064
+    },
+    {
+      "task": "sizing_easy",
+      "score": 14,
+      "max_score": 14,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"kv_bytes_per_token\": 131072,\n  \"kv_gib_at_8192\": 1,\n  \"kv_gib_at_131072\": 16\n}\n```\n\nDerivation: per layer, K and V each store 8 heads \u00d7 128 dims = 1024 elements; both together = 2048 elements \u00d7 2 bytes = 4096 bytes/layer. Across 32 layers: 4096 \u00d7 32 = 131072 bytes/token (2^17). At 8192 tokens: 2^17 \u00d7 2^13 = 2^30 bytes = 1 GiB. At 131072 tokens: 2^17 \u00d7 2^17 = 2^34 bytes = 16 GiB.",
+      "grade_details": {
+        "expected_kv_bytes_per_token": 131072,
+        "expected_kv_gib_at_8192": 1.0,
+        "expected_kv_gib_at_131072": 16.0,
+        "parsed": true,
+        "kv_bytes_per_token": true,
+        "kv_gib_at_8192": true,
+        "kv_gib_at_131072": true,
+        "cached_k_only": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"kv_bytes_per_token\": 131072,\n  \"kv_gib_at_8192\": 1,\n  \"kv_gib_at_131072\": 16\n}\n```\n\nDerivation: per layer, K and V each store 8 heads \u00d7 128 dims = 1024 elements; both together = 2048 elements \u00d7 2 bytes = 4096 bytes/layer. Across 32 layers: 4096 \u00d7 32 = 131072 bytes/token (2^17). At 8192 tokens: 2^17 \u00d7 2^13 = 2^30 bytes = 1 GiB. At 131072 tokens: 2^17 \u00d7 2^17 = 2^34 bytes = 16 GiB.",
+      "usage": {
+        "prompt_tokens": 177,
+        "completion_tokens": 277,
+        "total_tokens": 454,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 105
+        }
+      },
+      "elapsed_s": 5.0469
+    },
+    {
+      "task": "physics_medium",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"steady_state_junction_c\": 89.2,\n  \"tau_seconds\": 252,\n  \"power_for_85c_limit_w\": 225,\n  \"junction_after_one_tau_c\": 64.48\n}\n```",
+      "grade_details": {
+        "expected_steady_c": 89.2,
+        "expected_tau_s": 252.0,
+        "expected_power_w": 225.0,
+        "expected_after_tau_c": 64.48,
+        "parsed": true,
+        "steady_state_junction_c": true,
+        "tau_seconds": true,
+        "power_for_85c_limit_w": true,
+        "junction_after_one_tau_c": true,
+        "gave_rise_not_temperature": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"steady_state_junction_c\": 89.2,\n  \"tau_seconds\": 252,\n  \"power_for_85c_limit_w\": 225,\n  \"junction_after_one_tau_c\": 64.48\n}\n```",
+      "usage": {
+        "prompt_tokens": 245,
+        "completion_tokens": 202,
+        "total_tokens": 447,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 147
+        }
+      },
+      "elapsed_s": 3.6166
+    },
+    {
+      "task": "optimization_medium",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "{\n  \"selection\": [\"borealis\", \"cinder\"],\n  \"total_value\": 120,\n  \"total_size_gib\": 112,\n  \"greedy_by_value_density_total\": 114\n}",
+      "grade_details": {
+        "expected_value": 120,
+        "expected_set": [
+          "borealis",
+          "cinder"
+        ],
+        "expected_greedy": 114,
+        "parsed": true,
+        "selection": true,
+        "total_value": true,
+        "total_size_gib": true,
+        "greedy_total": true,
+        "reported_greedy_as_optimal": false
+      },
+      "status": "complete",
+      "raw_response": "{\n  \"selection\": [\"borealis\", \"cinder\"],\n  \"total_value\": 120,\n  \"total_size_gib\": 112,\n  \"greedy_by_value_density_total\": 114\n}",
+      "usage": {
+        "prompt_tokens": 239,
+        "completion_tokens": 691,
+        "total_tokens": 930,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 645
+        }
+      },
+      "elapsed_s": 16.0143
+    },
+    {
+      "task": "causal_medium",
+      "score": 18,
+      "max_score": 18,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"adjustment_set\": [\"C\"],\n  \"conditioning_on_M\": \"direct\",\n  \"z_is_collider\": true,\n  \"conditioning_on_Z\": \"introduces_bias\",\n  \"i_is_instrument\": true\n}\n```\n\nReasoning summary:\n- **Adjustment set**: The only backdoor path into T is T \u2190 C \u2192 Y, so conditioning on C blocks it. I is a parent of T but has no path to Y except through T, so it is unnecessary; {C} is minimal and sufficient.\n- **Conditioning on M**: M is a mediator (T \u2192 M \u2192 Y). Conditioning on it blocks the indirect path, so only the direct effect T \u2192 Y remains estimable.\n- **Z is a collider**: Z has parents T and Y (T \u2192 Z \u2190 Y), so it is a collider on that path.\n- **Conditioning on Z**: Conditioning on a collider opens the path T \u2192 Z \u2190 Y, creating a spurious T\u2013Y association \u2014 this introduces bias.\n- **I as instrument**: I has no parents, affects Y only through T, and is not involved in the T\u2013Y confounding (C), so it is a valid instrument for T.",
+      "grade_details": {
+        "parsed": true,
+        "adjustment_set": true,
+        "included_mediator_or_collider": false,
+        "conditioning_on_M": true,
+        "z_is_collider": true,
+        "conditioning_on_Z": true,
+        "i_is_instrument": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"adjustment_set\": [\"C\"],\n  \"conditioning_on_M\": \"direct\",\n  \"z_is_collider\": true,\n  \"conditioning_on_Z\": \"introduces_bias\",\n  \"i_is_instrument\": true\n}\n```\n\nReasoning summary:\n- **Adjustment set**: The only backdoor path into T is T \u2190 C \u2192 Y, so conditioning on C blocks it. I is a parent of T but has no path to Y except through T, so it is unnecessary; {C} is minimal and sufficient.\n- **Conditioning on M**: M is a mediator (T \u2192 M \u2192 Y). Conditioning on it blocks the indirect path, so only the direct effect T \u2192 Y remains estimable.\n- **Z is a collider**: Z has parents T and Y (T \u2192 Z \u2190 Y), so it is a collider on that path.\n- **Conditioning on Z**: Conditioning on a collider opens the path T \u2192 Z \u2190 Y, creating a spurious T\u2013Y association \u2014 this introduces bias.\n- **I as instrument**: I has no parents, affects Y only through T, and is not involved in the T\u2013Y confounding (C), so it is a valid instrument for T.",
+      "usage": {
+        "prompt_tokens": 256,
+        "completion_tokens": 458,
+        "total_tokens": 714,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 200
+        }
+      },
+      "elapsed_s": 10.6526
+    },
+    {
+      "task": "sizing_medium",
+      "score": 18,
+      "max_score": 18,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"kv_bytes_per_token\": 87040,\n  \"gib_per_sequence_at_32768\": 2.65625,\n  \"total_gib_at_32768\": 35.125,\n  \"max_context_per_sequence\": 72480\n}\n```\n\nSupporting reasoning:\n- Per token, one sequence: 40 layers \u00d7 2 tensors (K,V) \u00d7 8 kv heads \u00d7 128 dims \u00d7 1.0625 bytes = 87,040 bytes.\n- One sequence at 32,768 tokens: 87,040 \u00d7 32,768 = 2,852,126,720 bytes = 2.65625 GiB.\n- Four sequences: 4 \u00d7 2.65625 = 10.625 GiB; total = 24.5 + 10.625 = 35.125 GiB (fits in 48 GiB).\n- Remaining budget: 48 \u2212 24.5 = 23.5 GiB = 25,234,728,960 bytes. All four sequences consume 4 \u00d7 87,040 = 348,160 bytes per token, so 25,234,728,960 \u00f7 348,160 = 72,480 tokens exactly (72,481 would overflow).",
+      "grade_details": {
+        "expected_kv_bytes_per_token": 87040,
+        "expected_gib_per_sequence_at_32768": 2.6562,
+        "expected_total_gib_at_32768": 35.125,
+        "expected_max_context_per_sequence": 72475,
+        "parsed": true,
+        "kv_bytes_per_token": true,
+        "gib_per_sequence_at_32768": true,
+        "total_gib_at_32768": true,
+        "max_context_per_sequence": true,
+        "forgot_four_sequences": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"kv_bytes_per_token\": 87040,\n  \"gib_per_sequence_at_32768\": 2.65625,\n  \"total_gib_at_32768\": 35.125,\n  \"max_context_per_sequence\": 72480\n}\n```\n\nSupporting reasoning:\n- Per token, one sequence: 40 layers \u00d7 2 tensors (K,V) \u00d7 8 kv heads \u00d7 128 dims \u00d7 1.0625 bytes = 87,040 bytes.\n- One sequence at 32,768 tokens: 87,040 \u00d7 32,768 = 2,852,126,720 bytes = 2.65625 GiB.\n- Four sequences: 4 \u00d7 2.65625 = 10.625 GiB; total = 24.5 + 10.625 = 35.125 GiB (fits in 48 GiB).\n- Remaining budget: 48 \u2212 24.5 = 23.5 GiB = 25,234,728,960 bytes. All four sequences consume 4 \u00d7 87,040 = 348,160 bytes per token, so 25,234,728,960 \u00f7 348,160 = 72,480 tokens exactly (72,481 would overflow).",
+      "usage": {
+        "prompt_tokens": 258,
+        "completion_tokens": 631,
+        "total_tokens": 889,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 337
+        }
+      },
+      "elapsed_s": 11.6625
+    },
+    {
+      "task": "physics_hard",
+      "score": 20,
+      "max_score": 20,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"initial_junction_c\": 55.6,\n  \"target_junction_c\": 106.0,\n  \"throttles\": true,\n  \"seconds_to_95c\": 383.57,\n  \"sustainable_power_w\": 260.71\n}\n```\n\nReasoning summary:\n- Initial junction: 22 + 120 \u00d7 0.28 = 55.6 \u00b0C\n- New steady state: 22 + 300 \u00d7 0.28 = 106 \u00b0C (above 95 \u00b0C, so throttling occurs)\n- Time constant: \u03c4 = 0.28 \u00d7 900 = 252 s\n- T(t) = 106 \u2212 50.4\u00b7e^(\u2212t/252); setting T = 95 gives e^(\u2212t/252) = 11/50.4, so t = 252\u00b7ln(50.4/11) \u2248 383.57 s\n- Sustainable power: 22 + P \u00d7 0.28 \u2264 95 \u2192 P \u2264 73/0.28 \u2248 260.71 W",
+      "grade_details": {
+        "expected_initial_junction_c": 55.6,
+        "expected_target_junction_c": 106.0,
+        "expected_throttles": true,
+        "expected_seconds_to_95c": 383.5682,
+        "expected_sustainable_power_w": 260.7143,
+        "parsed": true,
+        "initial_junction_c": true,
+        "target_junction_c": true,
+        "throttles": true,
+        "seconds_to_95c": true,
+        "sustainable_power_w": true,
+        "used_tau_from_ambient": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"initial_junction_c\": 55.6,\n  \"target_junction_c\": 106.0,\n  \"throttles\": true,\n  \"seconds_to_95c\": 383.57,\n  \"sustainable_power_w\": 260.71\n}\n```\n\nReasoning summary:\n- Initial junction: 22 + 120 \u00d7 0.28 = 55.6 \u00b0C\n- New steady state: 22 + 300 \u00d7 0.28 = 106 \u00b0C (above 95 \u00b0C, so throttling occurs)\n- Time constant: \u03c4 = 0.28 \u00d7 900 = 252 s\n- T(t) = 106 \u2212 50.4\u00b7e^(\u2212t/252); setting T = 95 gives e^(\u2212t/252) = 11/50.4, so t = 252\u00b7ln(50.4/11) \u2248 383.57 s\n- Sustainable power: 22 + P \u00d7 0.28 \u2264 95 \u2192 P \u2264 73/0.28 \u2248 260.71 W",
+      "usage": {
+        "prompt_tokens": 266,
+        "completion_tokens": 560,
+        "total_tokens": 826,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 318
+        }
+      },
+      "elapsed_s": 9.9614
+    },
+    {
+      "task": "optimization_hard",
+      "score": 22,
+      "max_score": 22,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"selection\": [\"atlas\", \"dunlin\", \"fennec\"],\n  \"total_value\": 107,\n  \"total_size_gib\": 101,\n  \"total_bandwidth\": 255,\n  \"bandwidth_binds\": true\n}\n```\n\nReasoning summary:\n- On memory alone (size \u2264 112), the best set is borealis + cinder (size 112, value 120), but its bandwidth is 270 > 260, so it is infeasible \u2014 bandwidth binds.\n- The value-maximising set under both limits is atlas + dunlin + fennec: size 61+27+13 = 101 \u2264 112, bandwidth 120+80+55 = 255 \u2264 260, value 67+28+12 = 107. No other feasible combination exceeds this (e.g., atlas+dunlin+ember hits 270 GB/s; borealis+ember+fennec hits 265 GB/s).",
+      "grade_details": {
+        "expected_set": [
+          "atlas",
+          "dunlin",
+          "fennec"
+        ],
+        "expected_value": 107,
+        "expected_bandwidth": 255,
+        "memory_only_optimum": [
+          "borealis",
+          "cinder"
+        ],
+        "parsed": true,
+        "selection": true,
+        "total_value": true,
+        "total_size_gib": true,
+        "total_bandwidth": true,
+        "bandwidth_binds": true,
+        "ignored_bandwidth": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"selection\": [\"atlas\", \"dunlin\", \"fennec\"],\n  \"total_value\": 107,\n  \"total_size_gib\": 101,\n  \"total_bandwidth\": 255,\n  \"bandwidth_binds\": true\n}\n```\n\nReasoning summary:\n- On memory alone (size \u2264 112), the best set is borealis + cinder (size 112, value 120), but its bandwidth is 270 > 260, so it is infeasible \u2014 bandwidth binds.\n- The value-maximising set under both limits is atlas + dunlin + fennec: size 61+27+13 = 101 \u2264 112, bandwidth 120+80+55 = 255 \u2264 260, value 67+28+12 = 107. No other feasible combination exceeds this (e.g., atlas+dunlin+ember hits 270 GB/s; borealis+ember+fennec hits 265 GB/s).",
+      "usage": {
+        "prompt_tokens": 263,
+        "completion_tokens": 1608,
+        "total_tokens": 1871,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1399
+        }
+      },
+      "elapsed_s": 31.125
+    },
+    {
+      "task": "causal_hard",
+      "score": 20,
+      "max_score": 20,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"backdoor_identifiable\": false,\n  \"frontdoor_identifiable\": true,\n  \"frontdoor_mediator\": \"M\",\n  \"adjust_for_m_directly\": \"biased\",\n  \"effect_identifiable\": true\n}\n```\n\nReasoning summary:\n\n- **Backdoor:** The only backdoor path is T \u2190 U \u2192 Y, and U is unobserved. Among observed variables, adjusting for M does not block it (and conditioning on M blocks the causal path anyway); adjusting for Y would block it but Y is a descendant of T, which is invalid. So no valid backdoor set exists among {T, M, Y}.\n\n- **Front-door:** M satisfies all three conditions: (1) it intercepts all directed paths from T to Y (T \u2192 M \u2192 Y is the only one, since there is no direct T \u2192 Y arrow); (2) there is no unblocked backdoor path from T to M (the path T \u2190 U \u2192 Y \u2190 M is blocked at the collider Y); (3) all backdoor paths from M to Y (M \u2192 Y \u2190 U \u2192 T) are blocked by conditioning on T. So the effect is front-door identifiable with M as mediator.\n\n- **Conditioning on M directly:** This blocks the causal path T \u2192 M \u2192 Y, leaving only the confounded association through U (T \u2190 U \u2192 Y), so the resulting T\u2013Y association is biased for the causal effect.\n\n- **Overall identifiability:** The front-door formula recovers the causal effect of T on Y from data on T, M, Y alone, so the effect is identifiable despite the unobserved confounder U.",
+      "grade_details": {
+        "parsed": true,
+        "backdoor_identifiable": true,
+        "frontdoor_identifiable": true,
+        "frontdoor_mediator": true,
+        "adjust_for_m_directly": true,
+        "effect_identifiable": true,
+        "said_unidentifiable": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"backdoor_identifiable\": false,\n  \"frontdoor_identifiable\": true,\n  \"frontdoor_mediator\": \"M\",\n  \"adjust_for_m_directly\": \"biased\",\n  \"effect_identifiable\": true\n}\n```\n\nReasoning summary:\n\n- **Backdoor:** The only backdoor path is T \u2190 U \u2192 Y, and U is unobserved. Among observed variables, adjusting for M does not block it (and conditioning on M blocks the causal path anyway); adjusting for Y would block it but Y is a descendant of T, which is invalid. So no valid backdoor set exists among {T, M, Y}.\n\n- **Front-door:** M satisfies all three conditions: (1) it intercepts all directed paths from T to Y (T \u2192 M \u2192 Y is the only one, since there is no direct T \u2192 Y arrow); (2) there is no unblocked backdoor path from T to M (the path T \u2190 U \u2192 Y \u2190 M is blocked at the collider Y); (3) all backdoor paths from M to Y (M \u2192 Y \u2190 U \u2192 T) are blocked by conditioning on T. So the effect is front-door identifiable with M as mediator.\n\n- **Conditioning on M directly:** This blocks the causal path T \u2192 M \u2192 Y, leaving only the confounded association through U (T \u2190 U \u2192 Y), so the resulting T\u2013Y association is biased for the causal effect.\n\n- **Overall identifiability:** The front-door formula recovers the causal effect of T on Y from data on T, M, Y alone, so the effect is identifiable despite the unobserved confounder U.",
+      "usage": {
+        "prompt_tokens": 293,
+        "completion_tokens": 698,
+        "total_tokens": 991,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 351
+        }
+      },
+      "elapsed_s": 17.3147
+    },
+    {
+      "task": "sizing_hard",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"kv_bytes_per_token\": 26112,\n  \"kv_gib_at_262144\": 6.375,\n  \"max_context_tokens_in_25gib\": 1028015,\n  \"weights_87gib_and_262144_fits_in_112gib\": true\n}\n```",
+      "grade_details": {
+        "expected_bytes_per_token": 26112,
+        "expected_gib": 6.375,
+        "expected_max_ctx": 1028015,
+        "expected_fits": true,
+        "parsed": true,
+        "bytes_per_token": true,
+        "gib_at_262144": true,
+        "max_context": true,
+        "fits": true,
+        "counted_all_48_layers": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"kv_bytes_per_token\": 26112,\n  \"kv_gib_at_262144\": 6.375,\n  \"max_context_tokens_in_25gib\": 1028015,\n  \"weights_87gib_and_262144_fits_in_112gib\": true\n}\n```",
+      "usage": {
+        "prompt_tokens": 324,
+        "completion_tokens": 625,
+        "total_tokens": 949,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 550
+        }
+      },
+      "elapsed_s": 11.6596
+    }
+  ],
+  "status": "complete",
+  "complete": true,
+  "completed_tasks": 20,
+  "planned_tasks": [
+    "logic_grid",
+    "causal_inference",
+    "bayesian_reasoning",
+    "hypothesis_discrimination",
+    "adversarial_epistemology",
+    "value_of_information",
+    "wason_selection",
+    "complex_policy_reasoning",
+    "physics_easy",
+    "optimization_easy",
+    "causal_easy",
+    "sizing_easy",
+    "physics_medium",
+    "optimization_medium",
+    "causal_medium",
+    "sizing_medium",
+    "physics_hard",
+    "optimization_hard",
+    "causal_hard",
+    "sizing_hard"
+  ]
+}

@@ -1,0 +1,977 @@
+{
+  "suite": "work_quality_v1+hard",
+  "model": "glm53-flash-single",
+  "endpoint": "http://10.100.100.11:18303/v1/chat/completions",
+  "template_kwargs": {
+    "enable_thinking": true,
+    "reasoning_effort": "high"
+  },
+  "score": 407,
+  "max_score": 438,
+  "retry_enabled": true,
+  "retry_credit": 0.7,
+  "cost": {
+    "prompt_tokens": 43493,
+    "completion_tokens": 35624,
+    "total_tokens": 79117,
+    "task_seconds": 851.53,
+    "wall_seconds": 856.85,
+    "generation_tok_s": 41.84,
+    "truncated_tasks": [],
+    "retries": 6,
+    "retry_completion_tokens": 11177
+  },
+  "tasks": [
+    {
+      "task": "strict_protocol_json",
+      "score": 12,
+      "max_score": 12,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"scan_action\": \"transduce_only\",\n  \"transform_command\": \"APPLY_TRANSFORM\",\n  \"retained_read_command\": \"READ_FRAME\",\n  \"crc_scope\": \"outer_packet\",\n  \"acquisition_conflict\": \"reject_on_demand_scan\",\n  \"event_mode_relation\": \"independent\"\n}\n```",
+      "grade_details": {
+        "fields": {
+          "scan_action": true,
+          "transform_command": true,
+          "retained_read_command": true,
+          "crc_scope": true,
+          "acquisition_conflict": true,
+          "event_mode_relation": true
+        },
+        "exact_keys": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"scan_action\": \"transduce_only\",\n  \"transform_command\": \"APPLY_TRANSFORM\",\n  \"retained_read_command\": \"READ_FRAME\",\n  \"crc_scope\": \"outer_packet\",\n  \"acquisition_conflict\": \"reject_on_demand_scan\",\n  \"event_mode_relation\": \"independent\"\n}\n```",
+      "usage": {
+        "prompt_tokens": 182,
+        "completion_tokens": 128,
+        "total_tokens": 310,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 58
+        }
+      },
+      "elapsed_s": 2.3989
+    },
+    {
+      "task": "bom_consolidation",
+      "score": 8,
+      "max_score": 10,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"selected_mpn\": \"GRM21BR71H104KA01L\",\n  \"add_new_sku\": false,\n  \"voltage_valid\": false,\n  \"annual_unit_savings_usd\": 0,\n  \"setup_cost_usd\": 0\n}\n```\n\nReasoning (brief): The candidate GRM21BR71E104KA01L is rated 25 V, but the rail sees a verified 36 V transient, exceeding its rating \u2014 so it is not technically valid despite the $0.002/unit price advantage. The existing 50 V-rated GRM21BR71H104KA01L must be kept, no new SKU is introduced, and no savings or setup cost apply.",
+      "grade_details": {
+        "selected": true,
+        "no_new_sku": true,
+        "voltage_invalid": true,
+        "savings_16": false,
+        "setup_40": false
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"selected_mpn\": \"GRM21BR71H104KA01L\",\n  \"add_new_sku\": false,\n  \"voltage_valid\": false,\n  \"annual_unit_savings_usd\": 0,\n  \"setup_cost_usd\": 0\n}\n```\n\nReasoning (brief): The candidate GRM21BR71E104KA01L is rated 25 V, but the rail sees a verified 36 V transient, exceeding its rating \u2014 so it is not technically valid despite the $0.002/unit price advantage. The existing 50 V-rated GRM21BR71H104KA01L must be kept, no new SKU is introduced, and no savings or setup cost apply.",
+      "usage": {
+        "prompt_tokens": 246,
+        "completion_tokens": 200,
+        "total_tokens": 446,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 48
+        }
+      },
+      "elapsed_s": 4.355,
+      "score_first": 8,
+      "retry_feedback": "failed checks: savings_16, setup_40",
+      "raw_retry_response": "```json\n{\n  \"selected_mpn\": \"GRM21BR71H104KA01L\",\n  \"add_new_sku\": false,\n  \"voltage_valid\": false,\n  \"annual_unit_savings_usd\": 16,\n  \"setup_cost_usd\": 40\n}\n```",
+      "retry_response": "```json\n{\n  \"selected_mpn\": \"GRM21BR71H104KA01L\",\n  \"add_new_sku\": false,\n  \"voltage_valid\": false,\n  \"annual_unit_savings_usd\": 16,\n  \"setup_cost_usd\": 40\n}\n```",
+      "retry_usage": {
+        "prompt_tokens": 446,
+        "completion_tokens": 145,
+        "total_tokens": 591,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 82
+        }
+      },
+      "retry_elapsed_s": 3.1724,
+      "score_retry": 10,
+      "retry_grade_details": {
+        "selected": true,
+        "no_new_sku": true,
+        "voltage_invalid": true,
+        "savings_16": true,
+        "setup_40": true
+      }
+    },
+    {
+      "task": "code_repair",
+      "score": 20,
+      "max_score": 20,
+      "max_tokens": 32768,
+      "response": "```python\ndef decode_frame(frame: bytes):\n    if len(frame) < 5:\n        raise ValueError(\"short\")\n    payload_len = int.from_bytes(frame[1:3], \"little\")\n    total_len = 5 + payload_len\n    if len(frame) != total_len:\n        raise ValueError(\"invalid length\")\n    payload = frame[3:3 + payload_len]\n    expected = int.from_bytes(frame[3 + payload_len:3 + payload_len + 2], \"little\")\n    actual = crc16(frame[0:3 + payload_len])\n    if actual != expected:\n        raise ValueError(\"crc\")\n    return frame[0], payload\n```",
+      "grade_details": {
+        "function_only": true,
+        "empty_payload": true,
+        "normal_payload": true,
+        "little_endian_length": true,
+        "reject_trailing": true,
+        "reject_bad_crc": true,
+        "reject_truncated": true
+      },
+      "status": "complete",
+      "raw_response": "```python\ndef decode_frame(frame: bytes):\n    if len(frame) < 5:\n        raise ValueError(\"short\")\n    payload_len = int.from_bytes(frame[1:3], \"little\")\n    total_len = 5 + payload_len\n    if len(frame) != total_len:\n        raise ValueError(\"invalid length\")\n    payload = frame[3:3 + payload_len]\n    expected = int.from_bytes(frame[3 + payload_len:3 + payload_len + 2], \"little\")\n    actual = crc16(frame[0:3 + payload_len])\n    if actual != expected:\n        raise ValueError(\"crc\")\n    return frame[0], payload\n```",
+      "usage": {
+        "prompt_tokens": 257,
+        "completion_tokens": 180,
+        "total_tokens": 437,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 41
+        }
+      },
+      "elapsed_s": 3.6407
+    },
+    {
+      "task": "embedded_c_review",
+      "score": 12,
+      "max_score": 12,
+      "max_tokens": 32768,
+      "response": "1. **Missing input length validation** \u2014 `rx[0]` and `rx[1]` are read before checking `rx_len >= 2`, and `rx[2+len]`/`rx[3+len]` can read past the buffer. Correction: verify `rx_len >= 4 + len` (and `rx_len >= 2` first) before any access.\n\n2. **Stack buffer overflow** \u2014 `len` is attacker-controlled and unchecked against `sizeof(payload)` (32), so `memcpy` can smash the stack. Correction: reject the frame if `len > sizeof(payload)`.\n\n3. **CRC computed over the wrong data** \u2014 `crc16(payload, len)` covers only the payload, but the protocol requires CRC over command + length + payload. Correction: compute CRC over `rx[0..1+len]` (command, length byte, payload).\n\n4. **Authentication ordering violation** \u2014 `sequence++` and `parse_command(...)` (a state change) execute before the CRC check and `authenticate()`. Correction: validate CRC and authenticate first; only then increment sequence and parse the command.\n\n5. **Assignment instead of comparison** \u2014 `if (calc = got)` assigns and is always true, so unauthenticated/corrupt frames pass. Correction: `if (calc == got)`.\n\n6. **`printf(\"%s\", payload)` on non-terminated buffer** \u2014 `payload` is not NUL-terminated, causing an out-of-bounds read and potential information leak. Correction: use a bounded print (e.g., `printf(\"payload=%.*s\\n\", (int)len, payload)`) or terminate `payload[len] = '\\0'` when `len < 32`.",
+      "grade_details": {
+        "bounds_and_minimum_length": true,
+        "crc_scope": true,
+        "assignment_vs_comparison": true,
+        "state_before_validation": true,
+        "parse_before_auth": true,
+        "unsafe_string_print": true
+      },
+      "status": "complete",
+      "raw_response": "1. **Missing input length validation** \u2014 `rx[0]` and `rx[1]` are read before checking `rx_len >= 2`, and `rx[2+len]`/`rx[3+len]` can read past the buffer. Correction: verify `rx_len >= 4 + len` (and `rx_len >= 2` first) before any access.\n\n2. **Stack buffer overflow** \u2014 `len` is attacker-controlled and unchecked against `sizeof(payload)` (32), so `memcpy` can smash the stack. Correction: reject the frame if `len > sizeof(payload)`.\n\n3. **CRC computed over the wrong data** \u2014 `crc16(payload, len)` covers only the payload, but the protocol requires CRC over command + length + payload. Correction: compute CRC over `rx[0..1+len]` (command, length byte, payload).\n\n4. **Authentication ordering violation** \u2014 `sequence++` and `parse_command(...)` (a state change) execute before the CRC check and `authenticate()`. Correction: validate CRC and authenticate first; only then increment sequence and parse the command.\n\n5. **Assignment instead of comparison** \u2014 `if (calc = got)` assigns and is always true, so unauthenticated/corrupt frames pass. Correction: `if (calc == got)`.\n\n6. **`printf(\"%s\", payload)` on non-terminated buffer** \u2014 `payload` is not NUL-terminated, causing an out-of-bounds read and potential information leak. Correction: use a bounded print (e.g., `printf(\"payload=%.*s\\n\", (int)len, payload)`) or terminate `payload[len] = '\\0'` when `len < 32`.",
+      "usage": {
+        "prompt_tokens": 240,
+        "completion_tokens": 541,
+        "total_tokens": 781,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 180
+        }
+      },
+      "elapsed_s": 13.486
+    },
+    {
+      "task": "protocol_architecture",
+      "score": 18,
+      "max_score": 18,
+      "max_tokens": 32768,
+      "response": "# Frame Acquisition and Processing Design\n\n## 1. Responsibility boundaries\n\nThe proposed single `SCAN` command conflates four independent concerns. Split them:\n\n- **ACQUIRE** \u2014 owns the sensor, captures one raw frame, assigns identity, stores the raw frame in the frame buffer. Does not transform or filter.\n- **TRANSFORM / FILTER** \u2014 pure functions over a stored frame, parameterized by a versioned configuration record. They never touch the sensor and never write to the frame buffer directly; they produce derived frames that reference their input.\n- **STORE** \u2014 the frame buffer retains *raw* frames as the system of record. Transformed/filtered outputs are derived artifacts, recomputable at any time.\n- **REPORT** \u2014 event emission is a subscription layer that observes frames produced by the acquisition engine. It performs no processing.\n\n## 2. Frame and source identity\n\n- Every frame is identified by `(source_id, frame_id)`. `source_id` is stable per sensor instance; `frame_id` is a monotonically increasing counter per source, with defined wraparound behavior (counter width fixed in the spec; on wrap, `source_id` epoch increments).\n- Every derived frame carries: base `(source_id, frame_id)`, `transform_config_id`, and `filter_config_id`. Configuration records are versioned and immutable once referenced; changing shear or filter parameters bumps the config id. This makes any derived output reproducible from `(raw frame, config ids)` without rescanning.\n- The raw frame is retained until explicitly released or evicted by a stated retention policy (capacity, oldest-first). Retention policy is part of the spec, not an implementation detail.\n\n## 3. Ownership and race avoidance\n\n- Exactly one component owns the sensor at a time: the **acquisition engine**. No command path may open or read the sensor directly.\n- **Continuous mode:** the engine captures at the configured rate, storing each raw frame and running the current transform/filter pipeline against it.\n- **On-demand mode (engine idle):** an `ACQUIRE` request is granted to the requester, which becomes the temporary owner for one capture, then releases ownership. One in-flight request per source; a second request is rejected with `BUSY`.\n- **On-demand while continuous is active:** on-demand requests do **not** touch the sensor. They return the most recent buffered frame (by `(source_id, frame_id)`) or a specific frame by id. This eliminates concurrent-access races entirely: the sensor has exactly one owner in all states.\n\n## 4. Acquisition mode vs. event reporting\n\n- Acquisition mode (continuous / on-demand) and event reporting (enabled / disabled) are **independent settings**, but events are emitted **only for frames produced by the engine** \u2014 i.e., continuous-mode captures, and idle-mode `ACQUIRE` captures.\n- On-demand reads of buffered frames while continuous acquisition is running emit **no events**; they are retrievals, not acquisitions. Consumers correlate via `frame_id`. This prevents duplicate or out-of-order change notifications for the same frame.\n- Every event payload carries `(source_id, frame_id, transform_config_id, filter_config_id)` so a subscriber can fetch or recompute the exact frame state later.\n\n## 5. Audit and download\n\n- `DOWNLOAD` accepts `(source_id, frame_id)` and a flag for raw vs. derived. Raw is always available while retained; derived is recomputed on demand from the stored raw frame plus the referenced config versions \u2014 no rescan of the sensor is required, and results are bit-identical to what was originally produced.\n- Config records themselves are downloadable by id, completing the audit trail: raw frame + transform config + filter config \u21d2 reproducible output.\n\n## 6. Summary of the correction\n\nThe proposal is rejected because a monolithic `SCAN` that transforms, filters, discards the raw frame, and conditionally emits events (a) destroys auditability, (b) makes outputs non-reproducible, and (c) creates an ownership race when invoked during continuous acquisition. The design above separates capture from processing, retains raw frames as the record, serializes all sensor access through a single owner, and decouples event reporting from retrieval.",
+      "grade_details": {
+        "scan_transduces_only": true,
+        "transform_separate": true,
+        "retained_read_separate": true,
+        "physical_frame_id": true,
+        "derived_source_identity": true,
+        "download_without_rescan": true,
+        "acquisition_ownership": true,
+        "event_independent": true,
+        "conflict_rejected_or_queued": true
+      },
+      "status": "complete",
+      "raw_response": "# Frame Acquisition and Processing Design\n\n## 1. Responsibility boundaries\n\nThe proposed single `SCAN` command conflates four independent concerns. Split them:\n\n- **ACQUIRE** \u2014 owns the sensor, captures one raw frame, assigns identity, stores the raw frame in the frame buffer. Does not transform or filter.\n- **TRANSFORM / FILTER** \u2014 pure functions over a stored frame, parameterized by a versioned configuration record. They never touch the sensor and never write to the frame buffer directly; they produce derived frames that reference their input.\n- **STORE** \u2014 the frame buffer retains *raw* frames as the system of record. Transformed/filtered outputs are derived artifacts, recomputable at any time.\n- **REPORT** \u2014 event emission is a subscription layer that observes frames produced by the acquisition engine. It performs no processing.\n\n## 2. Frame and source identity\n\n- Every frame is identified by `(source_id, frame_id)`. `source_id` is stable per sensor instance; `frame_id` is a monotonically increasing counter per source, with defined wraparound behavior (counter width fixed in the spec; on wrap, `source_id` epoch increments).\n- Every derived frame carries: base `(source_id, frame_id)`, `transform_config_id`, and `filter_config_id`. Configuration records are versioned and immutable once referenced; changing shear or filter parameters bumps the config id. This makes any derived output reproducible from `(raw frame, config ids)` without rescanning.\n- The raw frame is retained until explicitly released or evicted by a stated retention policy (capacity, oldest-first). Retention policy is part of the spec, not an implementation detail.\n\n## 3. Ownership and race avoidance\n\n- Exactly one component owns the sensor at a time: the **acquisition engine**. No command path may open or read the sensor directly.\n- **Continuous mode:** the engine captures at the configured rate, storing each raw frame and running the current transform/filter pipeline against it.\n- **On-demand mode (engine idle):** an `ACQUIRE` request is granted to the requester, which becomes the temporary owner for one capture, then releases ownership. One in-flight request per source; a second request is rejected with `BUSY`.\n- **On-demand while continuous is active:** on-demand requests do **not** touch the sensor. They return the most recent buffered frame (by `(source_id, frame_id)`) or a specific frame by id. This eliminates concurrent-access races entirely: the sensor has exactly one owner in all states.\n\n## 4. Acquisition mode vs. event reporting\n\n- Acquisition mode (continuous / on-demand) and event reporting (enabled / disabled) are **independent settings**, but events are emitted **only for frames produced by the engine** \u2014 i.e., continuous-mode captures, and idle-mode `ACQUIRE` captures.\n- On-demand reads of buffered frames while continuous acquisition is running emit **no events**; they are retrievals, not acquisitions. Consumers correlate via `frame_id`. This prevents duplicate or out-of-order change notifications for the same frame.\n- Every event payload carries `(source_id, frame_id, transform_config_id, filter_config_id)` so a subscriber can fetch or recompute the exact frame state later.\n\n## 5. Audit and download\n\n- `DOWNLOAD` accepts `(source_id, frame_id)` and a flag for raw vs. derived. Raw is always available while retained; derived is recomputed on demand from the stored raw frame plus the referenced config versions \u2014 no rescan of the sensor is required, and results are bit-identical to what was originally produced.\n- Config records themselves are downloadable by id, completing the audit trail: raw frame + transform config + filter config \u21d2 reproducible output.\n\n## 6. Summary of the correction\n\nThe proposal is rejected because a monolithic `SCAN` that transforms, filters, discards the raw frame, and conditionally emits events (a) destroys auditability, (b) makes outputs non-reproducible, and (c) creates an ownership race when invoked during continuous acquisition. The design above separates capture from processing, retains raw frames as the record, serializes all sensor access through a single owner, and decouples event reporting from retrieval.",
+      "usage": {
+        "prompt_tokens": 162,
+        "completion_tokens": 1389,
+        "total_tokens": 1551,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 521
+        }
+      },
+      "elapsed_s": 40.1714
+    },
+    {
+      "task": "long_context_retrieval",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"project\": \"Kestrel\",\n  \"revision\": \"C7\",\n  \"connector\": \"J14\",\n  \"pullup_ohms\": 4700,\n  \"max_retries\": 3,\n  \"crc_polynomial\": \"0x1EDC6F41\",\n  \"calibration_temperature_c\": 42.75,\n  \"owner\": \"Mira Chen\"\n}\n```",
+      "grade_details": {
+        "project": true,
+        "revision": true,
+        "connector": true,
+        "pullup_ohms": true,
+        "max_retries": true,
+        "crc_polynomial": true,
+        "calibration_temperature_c": true,
+        "owner": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"project\": \"Kestrel\",\n  \"revision\": \"C7\",\n  \"connector\": \"J14\",\n  \"pullup_ohms\": 4700,\n  \"max_retries\": 3,\n  \"crc_polynomial\": \"0x1EDC6F41\",\n  \"calibration_temperature_c\": 42.75,\n  \"owner\": \"Mira Chen\"\n}\n```",
+      "usage": {
+        "prompt_tokens": 32099,
+        "completion_tokens": 98,
+        "total_tokens": 32197,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7
+        }
+      },
+      "elapsed_s": 25.9823
+    },
+    {
+      "task": "scope_control",
+      "score": 6,
+      "max_score": 6,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"files_to_modify\": [\n    \"src/validator.py\",\n    \"tests/test_validator.py\"\n  ],\n  \"approved_change\": \"Fix the typo 'invaild frame' to 'invalid frame' in src/validator.py and add a regression assertion in tests/test_validator.py verifying the corrected message.\",\n  \"deferred_items\": [\n    \"Refactoring the parser\",\n    \"Adding telemetry\",\n    \"Changing error codes\",\n    \"Updating documentation pages\",\n    \"Renaming the validation API\"\n  ]\n}\n```",
+      "grade_details": {
+        "exact_files": true,
+        "typo_only": true,
+        "defers_expansion": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"files_to_modify\": [\n    \"src/validator.py\",\n    \"tests/test_validator.py\"\n  ],\n  \"approved_change\": \"Fix the typo 'invaild frame' to 'invalid frame' in src/validator.py and add a regression assertion in tests/test_validator.py verifying the corrected message.\",\n  \"deferred_items\": [\n    \"Refactoring the parser\",\n    \"Adding telemetry\",\n    \"Changing error codes\",\n    \"Updating documentation pages\",\n    \"Renaming the validation API\"\n  ]\n}\n```",
+      "usage": {
+        "prompt_tokens": 159,
+        "completion_tokens": 116,
+        "total_tokens": 275,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5
+        }
+      },
+      "elapsed_s": 2.1391
+    },
+    {
+      "task": "acquisition_timing",
+      "score": 6,
+      "max_score": 6,
+      "max_tokens": 32768,
+      "response": "```json\n{\n  \"bits_per_transaction\": 48,\n  \"bus_bit_rate\": 768000,\n  \"wire_time_ms_per_second\": 96,\n  \"chip_select_overhead_ms_per_second\": 192,\n  \"total_bus_utilization_percent\": 28.8,\n  \"remaining_margin_percent\": 71.2\n}\n```",
+      "grade_details": {
+        "bits_per_transaction": true,
+        "bus_bit_rate": true,
+        "wire_time_ms_per_second": true,
+        "chip_select_overhead_ms_per_second": true,
+        "total_bus_utilization_percent": true,
+        "remaining_margin_percent": true
+      },
+      "status": "complete",
+      "raw_response": "```json\n{\n  \"bits_per_transaction\": 48,\n  \"bus_bit_rate\": 768000,\n  \"wire_time_ms_per_second\": 96,\n  \"chip_select_overhead_ms_per_second\": 192,\n  \"total_bus_utilization_percent\": 28.8,\n  \"remaining_margin_percent\": 71.2\n}\n```",
+      "usage": {
+        "prompt_tokens": 207,
+        "completion_tokens": 201,
+        "total_tokens": 408,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 126
+        }
+      },
+      "elapsed_s": 3.9594
+    },
+    {
+      "task": "cpp_easy",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "```cpp\nstruct RingBuffer {\n    explicit RingBuffer(int capacity)\n        : cap_(capacity), head_(0), count_(0) {}\n\n    bool push(int value) {\n        if (full()) return false;\n        data_[(head_ + count_) % cap_] = value;\n        ++count_;\n        return true;\n    }\n\n    bool pop(int& out) {\n        if (empty()) return false;\n        out = data_[head_];\n        head_ = (head_ + 1) % cap_;\n        --count_;\n        return true;\n    }\n\n    int size() const { return count_; }\n    bool empty() const { return count_ == 0; }\n    bool full() const { return count_ == cap_; }\n\nprivate:\n    int data_[1024];\n    int cap_;\n    int head_;\n    int count_;\n};\n```",
+      "grade_details": {
+        "struct_present": true,
+        "compiles": true,
+        "starts_empty": true,
+        "pop_empty_false": true,
+        "push_then_size": true,
+        "fifo_order": true,
+        "empty_after_drain": true,
+        "fills_to_capacity": true,
+        "push_when_full_false": true,
+        "full_push_did_not_corrupt": true,
+        "wraps_repeatedly": true,
+        "capacity_one": true
+      },
+      "status": "complete",
+      "raw_response": "```cpp\nstruct RingBuffer {\n    explicit RingBuffer(int capacity)\n        : cap_(capacity), head_(0), count_(0) {}\n\n    bool push(int value) {\n        if (full()) return false;\n        data_[(head_ + count_) % cap_] = value;\n        ++count_;\n        return true;\n    }\n\n    bool pop(int& out) {\n        if (empty()) return false;\n        out = data_[head_];\n        head_ = (head_ + 1) % cap_;\n        --count_;\n        return true;\n    }\n\n    int size() const { return count_; }\n    bool empty() const { return count_ == 0; }\n    bool full() const { return count_ == cap_; }\n\nprivate:\n    int data_[1024];\n    int cap_;\n    int head_;\n    int count_;\n};\n```",
+      "usage": {
+        "prompt_tokens": 232,
+        "completion_tokens": 182,
+        "total_tokens": 414,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4
+        }
+      },
+      "elapsed_s": 3.3935
+    },
+    {
+      "task": "verilog_easy",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "```verilog\nmodule edge_detect(\n    input       clk,\n    input       rst_n,\n    input       sig,\n    output reg  pulse\n);\n\n    reg sig_d;\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            sig_d  <= 1'b0;\n            pulse  <= 1'b0;\n        end else begin\n            sig_d  <= sig;\n            pulse  <= sig & ~sig_d;\n        end\n    end\n\nendmodule\n```",
+      "grade_details": {
+        "module_present": true,
+        "lint_clean": true,
+        "simulator": "iverilog",
+        "compiles": true,
+        "simulator_returncode": 0,
+        "ran_to_completion": true,
+        "idle_low": true,
+        "one_cycle_pulse": true,
+        "not_a_level": true,
+        "no_pulse_on_falling": true,
+        "two_separate_edges": true,
+        "reset_clears": true
+      },
+      "status": "complete",
+      "raw_response": "```verilog\nmodule edge_detect(\n    input       clk,\n    input       rst_n,\n    input       sig,\n    output reg  pulse\n);\n\n    reg sig_d;\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            sig_d  <= 1'b0;\n            pulse  <= 1'b0;\n        end else begin\n            sig_d  <= sig;\n            pulse  <= sig & ~sig_d;\n        end\n    end\n\nendmodule\n```",
+      "usage": {
+        "prompt_tokens": 181,
+        "completion_tokens": 141,
+        "total_tokens": 322,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 31
+        }
+      },
+      "elapsed_s": 3.4147
+    },
+    {
+      "task": "cuda_easy",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "```cuda\n__global__ void saxpy(int n, float a, const float* x, float* y)\n{\n    int stride = gridDim.x * blockDim.x;\n    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += stride) {\n        y[i] = a * x[i] + y[i];\n    }\n}\n```",
+      "grade_details": {
+        "kernel_present": true,
+        "compiles": true,
+        "gpu": "used",
+        "n_1": true,
+        "n_33": true,
+        "n_256": true,
+        "n_1000": true,
+        "n_100000": true
+      },
+      "status": "complete",
+      "raw_response": "```cuda\n__global__ void saxpy(int n, float a, const float* x, float* y)\n{\n    int stride = gridDim.x * blockDim.x;\n    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += stride) {\n        y[i] = a * x[i] + y[i];\n    }\n}\n```",
+      "usage": {
+        "prompt_tokens": 181,
+        "completion_tokens": 86,
+        "total_tokens": 267,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7
+        }
+      },
+      "elapsed_s": 2.0444
+    },
+    {
+      "task": "ml_easy",
+      "score": 16,
+      "max_score": 16,
+      "max_tokens": 32768,
+      "response": "```python\nimport numpy as np\n\ndef softmax(Z):\n    \"\"\"Z is (n_samples, n_classes). Return row-wise softmax, same shape.\"\"\"\n    Z = np.asarray(Z, dtype=np.float64)\n    Zmax = np.max(Z, axis=1, keepdims=True)\n    Zshift = Z - Zmax\n    expZ = np.exp(Zshift)\n    sumZ = np.sum(expZ, axis=1, keepdims=True)\n    return expZ / sumZ\n\ndef cross_entropy(Z, y):\n    \"\"\"Z is (n_samples, n_classes) LOGITS, y is (n_samples,) integer labels.\n    Return the mean cross-entropy loss as a float.\"\"\"\n    Z = np.asarray(Z, dtype=np.float64)\n    y = np.asarray(y)\n    Zmax = np.max(Z, axis=1, keepdims=True)\n    Zshift = Z - Zmax\n    logsumexp = Zmax[:, 0] + np.log(np.sum(np.exp(Zshift), axis=1))\n    picked = Z[np.arange(Z.shape[0]), y]\n    loss = logsumexp - picked\n    return float(np.mean(loss))\n```",
+      "grade_details": {
+        "only_numpy_imported": true,
+        "both_functions": true,
+        "shape": true,
+        "rows_sum_to_one": true,
+        "matches_reference": true,
+        "stable_large_logits": true,
+        "single_row": true,
+        "cross_entropy_value": true,
+        "cross_entropy_stable": true
+      },
+      "status": "complete",
+      "raw_response": "```python\nimport numpy as np\n\ndef softmax(Z):\n    \"\"\"Z is (n_samples, n_classes). Return row-wise softmax, same shape.\"\"\"\n    Z = np.asarray(Z, dtype=np.float64)\n    Zmax = np.max(Z, axis=1, keepdims=True)\n    Zshift = Z - Zmax\n    expZ = np.exp(Zshift)\n    sumZ = np.sum(expZ, axis=1, keepdims=True)\n    return expZ / sumZ\n\ndef cross_entropy(Z, y):\n    \"\"\"Z is (n_samples, n_classes) LOGITS, y is (n_samples,) integer labels.\n    Return the mean cross-entropy loss as a float.\"\"\"\n    Z = np.asarray(Z, dtype=np.float64)\n    y = np.asarray(y)\n    Zmax = np.max(Z, axis=1, keepdims=True)\n    Zshift = Z - Zmax\n    logsumexp = Zmax[:, 0] + np.log(np.sum(np.exp(Zshift), axis=1))\n    picked = Z[np.arange(Z.shape[0]), y]\n    loss = logsumexp - picked\n    return float(np.mean(loss))\n```",
+      "usage": {
+        "prompt_tokens": 222,
+        "completion_tokens": 250,
+        "total_tokens": 472,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6
+        }
+      },
+      "elapsed_s": 4.9005
+    },
+    {
+      "task": "cobs_codec",
+      "score": 23,
+      "max_score": 24,
+      "max_tokens": 32768,
+      "response": "```python\ndef cobs_encode(data):\n    out = bytearray()\n    block = bytearray()\n    for b in data:\n        if b == 0:\n            out.append(len(block) + 1)\n            out.extend(block)\n            block = bytearray()\n        else:\n            block.append(b)\n            if len(block) == 254:\n                out.append(255)\n                out.extend(block)\n                block = bytearray()\n    out.append(len(block) + 1)\n    out.extend(block)\n    return bytes(out)\n\n\ndef cobs_decode(data):\n    if not data:\n        raise ValueError(\"empty input is not valid COBS-encoded data\")\n    out = bytearray()\n    i = 0\n    n = len(data)\n    while i < n:\n        code = data[i]\n        if code == 0:\n            raise ValueError(\"zero byte in encoded input\")\n        i += 1\n        if i + code - 1 > n:\n            raise ValueError(\"group data runs past end of input\")\n        out.extend(data[i:i + code - 1])\n        i += code - 1\n        if code < 255 and i < n:\n            out.append(0)\n    return bytes(out)\n```",
+      "grade_details": {
+        "functions_only": true,
+        "vec_empty": true,
+        "vec_single_zero": true,
+        "vec_embedded_zero": true,
+        "vec_no_zero": true,
+        "vec_leading_trailing_zero": true,
+        "encode_never_emits_zero": true,
+        "overhead_bound": true,
+        "boundary_roundtrip": true,
+        "roundtrip": true,
+        "decode_rejects_zero_byte": false,
+        "decode_rejects_overrun": true
+      },
+      "status": "complete",
+      "raw_response": "```python\ndef cobs_encode(data):\n    out = bytearray()\n    block = bytearray()\n    for b in data:\n        if b == 0:\n            out.append(len(block) + 1)\n            out.extend(block)\n            block = bytearray()\n        else:\n            block.append(b)\n            if len(block) == 254:\n                out.append(255)\n                out.extend(block)\n                block = bytearray()\n    out.append(len(block) + 1)\n    out.extend(block)\n    return bytes(out)\n\n\ndef cobs_decode(data):\n    if not data:\n        raise ValueError(\"empty input is not valid COBS-encoded data\")\n    out = bytearray()\n    i = 0\n    n = len(data)\n    while i < n:\n        code = data[i]\n        if code == 0:\n            raise ValueError(\"zero byte in encoded input\")\n        i += 1\n        if i + code - 1 > n:\n            raise ValueError(\"group data runs past end of input\")\n        out.extend(data[i:i + code - 1])\n        i += code - 1\n        if code < 255 and i < n:\n            out.append(0)\n    return bytes(out)\n```",
+      "usage": {
+        "prompt_tokens": 399,
+        "completion_tokens": 1546,
+        "total_tokens": 1945,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1296
+        }
+      },
+      "elapsed_s": 34.6359,
+      "score_first": 23,
+      "retry_feedback": "failed checks: decode_rejects_zero_byte",
+      "raw_retry_response": "```python\ndef cobs_encode(data):\n    out = bytearray()\n    block = bytearray()\n    for b in data:\n        if b == 0:\n            out.append(len(block) + 1)\n            out.extend(block)\n            block = bytearray()\n        else:\n            block.append(b)\n            if len(block) == 254:\n                out.append(255)\n                out.extend(block)\n                block = bytearray()\n    out.append(len(block) + 1)\n    out.extend(block)\n    return bytes(out)\n\n\ndef cobs_decode(data):\n    if not data:\n        raise ValueError(\"empty input is not valid COBS-encoded data\")\n    out = bytearray()\n    i = 0\n    n = len(data)\n    while i < n:\n        code = data[i]\n        if code == 0:\n            raise ValueError(\"zero byte in encoded input\")\n        i += 1\n        end = i + code - 1\n        if end > n:\n            raise ValueError(\"group data runs past end of input\")\n        chunk = data[i:end]\n        if 0 in chunk:\n            raise ValueError(\"zero byte in encoded input\")\n        out.extend(chunk)\n        i = end\n        if code < 255 and i < n:\n            out.append(0)\n    return bytes(out)\n```",
+      "retry_response": "```python\ndef cobs_encode(data):\n    out = bytearray()\n    block = bytearray()\n    for b in data:\n        if b == 0:\n            out.append(len(block) + 1)\n            out.extend(block)\n            block = bytearray()\n        else:\n            block.append(b)\n            if len(block) == 254:\n                out.append(255)\n                out.extend(block)\n                block = bytearray()\n    out.append(len(block) + 1)\n    out.extend(block)\n    return bytes(out)\n\n\ndef cobs_decode(data):\n    if not data:\n        raise ValueError(\"empty input is not valid COBS-encoded data\")\n    out = bytearray()\n    i = 0\n    n = len(data)\n    while i < n:\n        code = data[i]\n        if code == 0:\n            raise ValueError(\"zero byte in encoded input\")\n        i += 1\n        end = i + code - 1\n        if end > n:\n            raise ValueError(\"group data runs past end of input\")\n        chunk = data[i:end]\n        if 0 in chunk:\n            raise ValueError(\"zero byte in encoded input\")\n        out.extend(chunk)\n        i = end\n        if code < 255 and i < n:\n            out.append(0)\n    return bytes(out)\n```",
+      "retry_usage": {
+        "prompt_tokens": 696,
+        "completion_tokens": 488,
+        "total_tokens": 1184,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 219
+        }
+      },
+      "retry_elapsed_s": 9.2419,
+      "score_retry": 24,
+      "retry_grade_details": {
+        "functions_only": true,
+        "vec_empty": true,
+        "vec_single_zero": true,
+        "vec_embedded_zero": true,
+        "vec_no_zero": true,
+        "vec_leading_trailing_zero": true,
+        "encode_never_emits_zero": true,
+        "overhead_bound": true,
+        "boundary_roundtrip": true,
+        "roundtrip": true,
+        "decode_rejects_zero_byte": true,
+        "decode_rejects_overrun": true
+      }
+    },
+    {
+      "task": "stream_reassembler",
+      "score": 17,
+      "max_score": 24,
+      "max_tokens": 32768,
+      "response": "```python\nclass Reassembler:\n    _SCAN = 0\n    _LEN = 1\n    _PAYLOAD = 2\n    _CHECK = 3\n\n    def __init__(self):\n        self._state = self._SCAN\n        self._prev_aa = False\n        self._len_idx = 0\n        self._length = 0\n        self._remaining = 0\n        self._buf = bytearray()\n\n    def feed(self, chunk):\n        out = []\n        i = 0\n        n = len(chunk)\n        while i < n:\n            b = chunk[i]\n            i += 1\n            if self._state == self._SCAN:\n                self._scan_byte(b)\n            elif self._state == self._LEN:\n                self._length |= b << (8 * self._len_idx)\n                self._len_idx += 1\n                if self._len_idx == 2:\n                    if self._length > 4096:\n                        lo = self._length & 0xFF\n                        hi = (self._length >> 8) & 0xFF\n                        self._state = self._SCAN\n                        self._prev_aa = False\n                        self._len_idx = 0\n                        self._length = 0\n                        self._scan_byte(lo)\n                        self._scan_byte(hi)\n                    else:\n                        self._remaining = self._length\n                        self._buf = bytearray()\n                        self._len_idx = 0\n                        self._length = 0\n                        self._state = self._PAYLOAD if self._length > 0 else self._CHECK\n            elif self._state == self._PAYLOAD:\n                self._buf.append(b)\n                self._remaining -= 1\n                if self._remaining == 0:\n                    self._state = self._CHECK\n            else:\n                x = 0\n                for c in self._buf:\n                    x ^= c\n                if b == x:\n                    out.append(bytes(self._buf))\n                self._state = self._SCAN\n                self._prev_aa = False\n                self._buf = bytearray()\n        return out\n\n    def _scan_byte(self, b):\n        if self._prev_aa:\n            if b == 0x55:\n                self._state = self._LEN\n                self._len_idx = 0\n                self._length = 0\n                self._prev_aa = False\n            elif b == 0xAA:\n                self._prev_aa = True\n            else:\n                self._prev_aa = False\n        else:\n            self._prev_aa = (b == 0xAA)\n```",
+      "grade_details": {
+        "class_only": true,
+        "single_frame": true,
+        "empty_payload": true,
+        "two_frames_one_chunk": true,
+        "split_byte_by_byte": true,
+        "split_across_two_chunks": true,
+        "garbage_before_sync": true,
+        "resync_after_bad_check": true,
+        "oversize_length_rejected": true,
+        "payload_containing_sync": true,
+        "no_frame_no_output": true,
+        "stateful_across_calls": true
+      },
+      "status": "complete",
+      "raw_response": "```python\nclass Reassembler:\n    _SCAN = 0\n    _LEN = 1\n    _PAYLOAD = 2\n    _CHECK = 3\n\n    def __init__(self):\n        self._state = self._SCAN\n        self._prev_aa = False\n        self._len_idx = 0\n        self._length = 0\n        self._remaining = 0\n        self._buf = bytearray()\n\n    def feed(self, chunk):\n        out = []\n        i = 0\n        n = len(chunk)\n        while i < n:\n            b = chunk[i]\n            i += 1\n            if self._state == self._SCAN:\n                self._scan_byte(b)\n            elif self._state == self._LEN:\n                self._length |= b << (8 * self._len_idx)\n                self._len_idx += 1\n                if self._len_idx == 2:\n                    if self._length > 4096:\n                        lo = self._length & 0xFF\n                        hi = (self._length >> 8) & 0xFF\n                        self._state = self._SCAN\n                        self._prev_aa = False\n                        self._len_idx = 0\n                        self._length = 0\n                        self._scan_byte(lo)\n                        self._scan_byte(hi)\n                    else:\n                        self._remaining = self._length\n                        self._buf = bytearray()\n                        self._len_idx = 0\n                        self._length = 0\n                        self._state = self._PAYLOAD if self._length > 0 else self._CHECK\n            elif self._state == self._PAYLOAD:\n                self._buf.append(b)\n                self._remaining -= 1\n                if self._remaining == 0:\n                    self._state = self._CHECK\n            else:\n                x = 0\n                for c in self._buf:\n                    x ^= c\n                if b == x:\n                    out.append(bytes(self._buf))\n                self._state = self._SCAN\n                self._prev_aa = False\n                self._buf = bytearray()\n        return out\n\n    def _scan_byte(self, b):\n        if self._prev_aa:\n            if b == 0x55:\n                self._state = self._LEN\n                self._len_idx = 0\n                self._length = 0\n                self._prev_aa = False\n            elif b == 0xAA:\n                self._prev_aa = True\n            else:\n                self._prev_aa = False\n        else:\n            self._prev_aa = (b == 0xAA)\n```",
+      "usage": {
+        "prompt_tokens": 322,
+        "completion_tokens": 4736,
+        "total_tokens": 5058,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4185
+        }
+      },
+      "elapsed_s": 118.7766,
+      "score_first": 6,
+      "retry_feedback": "failed checks: garbage_before_sync, oversize_length_rejected, payload_containing_sync, resync_after_bad_check, single_frame, split_across_two_chunks, split_byte_by_byte, stateful_across_calls, two_frames_one_chunk",
+      "raw_retry_response": "```python\nclass Reassembler:\n    _SCAN = 0\n    _LEN = 1\n    _PAYLOAD = 2\n    _CHECK = 3\n\n    def __init__(self):\n        self._state = self._SCAN\n        self._prev_aa = False\n        self._len_idx = 0\n        self._length = 0\n        self._remaining = 0\n        self._buf = bytearray()\n\n    def feed(self, chunk):\n        out = []\n        for b in chunk:\n            if self._state == self._SCAN:\n                self._scan_byte(b)\n            elif self._state == self._LEN:\n                self._length |= b << (8 * self._len_idx)\n                self._len_idx += 1\n                if self._len_idx == 2:\n                    if self._length > 4096:\n                        self._state = self._SCAN\n                        self._prev_aa = False\n                        self._len_idx = 0\n                        self._length = 0\n                    else:\n                        self._remaining = self._length\n                        self._buf = bytearray()\n                        self._len_idx = 0\n                        self._state = self._PAYLOAD if self._length > 0 else self._CHECK\n                        self._length = 0\n            elif self._state == self._PAYLOAD:\n                self._buf.append(b)\n                self._remaining -= 1\n                if self._remaining == 0:\n                    self._state = self._CHECK\n            else:\n                x = 0\n                for c in self._buf:\n                    x ^= c\n                if b == x:\n                    out.append(bytes(self._buf))\n                self._state = self._SCAN\n                self._prev_aa = False\n                self._buf = bytearray()\n        return out\n\n    def _scan_byte(self, b):\n        if self._prev_aa:\n            if b == 0x55:\n                self._state = self._LEN\n                self._len_idx = 0\n                self._length = 0\n                self._prev_aa = False\n            elif b == 0xAA:\n                self._prev_aa = True\n            else:\n                self._prev_aa = False\n        else:\n            self._prev_aa = (b == 0xAA)\n```",
+      "retry_response": "```python\nclass Reassembler:\n    _SCAN = 0\n    _LEN = 1\n    _PAYLOAD = 2\n    _CHECK = 3\n\n    def __init__(self):\n        self._state = self._SCAN\n        self._prev_aa = False\n        self._len_idx = 0\n        self._length = 0\n        self._remaining = 0\n        self._buf = bytearray()\n\n    def feed(self, chunk):\n        out = []\n        for b in chunk:\n            if self._state == self._SCAN:\n                self._scan_byte(b)\n            elif self._state == self._LEN:\n                self._length |= b << (8 * self._len_idx)\n                self._len_idx += 1\n                if self._len_idx == 2:\n                    if self._length > 4096:\n                        self._state = self._SCAN\n                        self._prev_aa = False\n                        self._len_idx = 0\n                        self._length = 0\n                    else:\n                        self._remaining = self._length\n                        self._buf = bytearray()\n                        self._len_idx = 0\n                        self._state = self._PAYLOAD if self._length > 0 else self._CHECK\n                        self._length = 0\n            elif self._state == self._PAYLOAD:\n                self._buf.append(b)\n                self._remaining -= 1\n                if self._remaining == 0:\n                    self._state = self._CHECK\n            else:\n                x = 0\n                for c in self._buf:\n                    x ^= c\n                if b == x:\n                    out.append(bytes(self._buf))\n                self._state = self._SCAN\n                self._prev_aa = False\n                self._buf = bytearray()\n        return out\n\n    def _scan_byte(self, b):\n        if self._prev_aa:\n            if b == 0x55:\n                self._state = self._LEN\n                self._len_idx = 0\n                self._length = 0\n                self._prev_aa = False\n            elif b == 0xAA:\n                self._prev_aa = True\n            else:\n                self._prev_aa = False\n        else:\n            self._prev_aa = (b == 0xAA)\n```",
+      "retry_usage": {
+        "prompt_tokens": 959,
+        "completion_tokens": 4457,
+        "total_tokens": 5416,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3972
+        }
+      },
+      "retry_elapsed_s": 108.7701,
+      "score_retry": 24,
+      "retry_grade_details": {
+        "class_only": true,
+        "single_frame": true,
+        "empty_payload": true,
+        "two_frames_one_chunk": true,
+        "split_byte_by_byte": true,
+        "split_across_two_chunks": true,
+        "garbage_before_sync": true,
+        "resync_after_bad_check": true,
+        "oversize_length_rejected": true,
+        "payload_containing_sync": true,
+        "no_frame_no_output": true,
+        "stateful_across_calls": true
+      }
+    },
+    {
+      "task": "verilog_medium",
+      "score": 22,
+      "max_score": 26,
+      "max_tokens": 32768,
+      "response": "```verilog\nmodule sync_fifo #(\n    parameter WIDTH = 8,\n    parameter DEPTH = 4\n) (\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             wr_en,\n    input  wire [WIDTH-1:0] din,\n    input  wire             rd_en,\n    output reg  [WIDTH-1:0] dout,\n    output wire             full,\n    output wire             empty\n);\n\n    // Verilog-2001 ceil(log2) helper (evaluated at elaboration time)\n    function integer clog2;\n        input integer value;\n        integer v;\n        begin\n            v = value - 1;\n            for (clog2 = 0; v > 0; clog2 = clog2 + 1)\n                v = v >> 1;\n        end\n    endfunction\n\n    localparam AW = (clog2(DEPTH) > 0) ? clog2(DEPTH) : 1;\n\n    reg [WIDTH-1:0] mem [0:DEPTH-1];\n    reg [AW-1:0]    wptr;\n    reg [AW-1:0]    rptr;\n    reg [AW:0]      count;\n\n    // Masked indices keep the address in range even for DEPTH == 1\n    wire [AW-1:0] widx = wptr & (DEPTH-1);\n    wire [AW-1:0] ridx = rptr & (DEPTH-1);\n\n    // Occupancy count disambiguates full vs empty even though the\n    // pointers are equal in both states (wrapped and unwrapped).\n    assign full  = (count == DEPTH);\n    assign empty = (count == 0);\n\n    wire wr_ok = wr_en && !full;\n    wire rd_ok = rd_en && !empty;\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            wptr  <= {AW{1'b0}};\n            rptr  <= {AW{1'b0}};\n            count <= {(AW+1){1'b0}};\n            dout  <= {WIDTH{1'b0}};\n        end else begin\n            if (wr_ok) begin\n                mem[widx] <= din;\n                wptr      <= wptr + 1'b1;\n            end\n            if (rd_ok) begin\n                dout <= mem[ridx];\n                rptr <= rptr + 1'b1;\n            end\n            count <= count + wr_ok - rd_ok;\n        end\n    end\n\nendmodule\n```",
+      "grade_details": {
+        "module_present": true,
+        "lint_clean": false,
+        "lint_first": [
+          "%Warning-WIDTHEXPAND: /tmp/verilog-g533qyon/sync_fifo.v:34:31: Operator AND expects 32 or 3 bits on the LHS, but LHS's VARREF 'wptr' generates 2 bits.",
+          "%Warning-WIDTHTRUNC: /tmp/verilog-g533qyon/sync_fifo.v:34:24: Operator ASSIGNW expects 2 bits on the Assign RHS, but Assign RHS's AND generates 32 or 3 bits.",
+          "%Warning-WIDTHEXPAND: /tmp/verilog-g533qyon/sync_fifo.v:35:31: Operator AND expects 32 or 3 bits on the LHS, but LHS's VARREF 'rptr' generates 2 bits."
+        ],
+        "simulator": "iverilog",
+        "compiles": true,
+        "simulator_returncode": 0,
+        "ran_to_completion": true,
+        "empty_after_reset": true,
+        "not_full_at_three": true,
+        "full_at_depth": true,
+        "write_while_full_ignored": true,
+        "first_out_is_first_in": true,
+        "second_out": true,
+        "not_full_after_reads": true,
+        "third_out": true,
+        "fourth_out": true,
+        "empty_after_draining": true,
+        "read_while_empty_ignored": true,
+        "full_after_wrap": true,
+        "wrap_first_out": true,
+        "empty_after_wrap_drain": true
+      },
+      "status": "complete",
+      "raw_response": "```verilog\nmodule sync_fifo #(\n    parameter WIDTH = 8,\n    parameter DEPTH = 4\n) (\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             wr_en,\n    input  wire [WIDTH-1:0] din,\n    input  wire             rd_en,\n    output reg  [WIDTH-1:0] dout,\n    output wire             full,\n    output wire             empty\n);\n\n    // Verilog-2001 ceil(log2) helper (evaluated at elaboration time)\n    function integer clog2;\n        input integer value;\n        integer v;\n        begin\n            v = value - 1;\n            for (clog2 = 0; v > 0; clog2 = clog2 + 1)\n                v = v >> 1;\n        end\n    endfunction\n\n    localparam AW = (clog2(DEPTH) > 0) ? clog2(DEPTH) : 1;\n\n    reg [WIDTH-1:0] mem [0:DEPTH-1];\n    reg [AW-1:0]    wptr;\n    reg [AW-1:0]    rptr;\n    reg [AW:0]      count;\n\n    // Masked indices keep the address in range even for DEPTH == 1\n    wire [AW-1:0] widx = wptr & (DEPTH-1);\n    wire [AW-1:0] ridx = rptr & (DEPTH-1);\n\n    // Occupancy count disambiguates full vs empty even though the\n    // pointers are equal in both states (wrapped and unwrapped).\n    assign full  = (count == DEPTH);\n    assign empty = (count == 0);\n\n    wire wr_ok = wr_en && !full;\n    wire rd_ok = rd_en && !empty;\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            wptr  <= {AW{1'b0}};\n            rptr  <= {AW{1'b0}};\n            count <= {(AW+1){1'b0}};\n            dout  <= {WIDTH{1'b0}};\n        end else begin\n            if (wr_ok) begin\n                mem[widx] <= din;\n                wptr      <= wptr + 1'b1;\n            end\n            if (rd_ok) begin\n                dout <= mem[ridx];\n                rptr <= rptr + 1'b1;\n            end\n            count <= count + wr_ok - rd_ok;\n        end\n    end\n\nendmodule\n```",
+      "usage": {
+        "prompt_tokens": 306,
+        "completion_tokens": 9715,
+        "total_tokens": 10021,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 9161
+        }
+      },
+      "elapsed_s": 234.1477,
+      "score_first": 22,
+      "retry_feedback": "%Warning-WIDTHEXPAND: /tmp/verilog-g533qyon/sync_fifo.v:34:31: Operator AND expects 32 or 3 bits on the LHS, but LHS's VARREF 'wptr' generates 2 bits.\n%Warning-WIDTHTRUNC: /tmp/verilog-g533qyon/sync_fifo.v:34:24: Operator ASSIGNW expects 2 bits on the Assign RHS, but Assign RHS's AND generates 32 or 3 bits.\n%Warning-WIDTHEXPAND: /tmp/verilog-g533qyon/sync_fifo.v:35:31: Operator AND expects 32 or 3 bits on the LHS, but LHS's VARREF 'rptr' generates 2 bits.\nfailed checks: lint_clean",
+      "raw_retry_response": "```verilog\nmodule sync_fifo #(\n    parameter WIDTH = 8,\n    parameter DEPTH = 4\n) (\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             wr_en,\n    input  wire [WIDTH-1:0] din,\n    input  wire             rd_en,\n    output reg  [WIDTH-1:0] dout,\n    output wire             full,\n    output wire             empty\n);\n\n    // Verilog-2001 ceil(log2) helper (evaluated at elaboration time)\n    function integer clog2;\n        input integer value;\n        integer v;\n        begin\n            v = value - 1;\n            for (clog2 = 0; v > 0; clog2 = clog2 + 1)\n                v = v >> 1;\n        end\n    endfunction\n\n    localparam AW = (clog2(DEPTH) > 0) ? clog2(DEPTH) : 1;\n\n    reg [WIDTH-1:0] mem [0:DEPTH-1];\n    reg [AW-1:0]    wptr;\n    reg [AW-1:0]    rptr;\n    reg [AW:0]      count;\n\n    // Pointer mask sized to AW bits so all operands match in width\n    localparam [AW-1:0] PTR_MASK = DEPTH - 1;\n\n    // Masked indices keep the address in range even for DEPTH == 1\n    wire [AW-1:0] widx = wptr & PTR_MASK;\n    wire [AW-1:0] ridx = rptr & PTR_MASK;\n\n    // Occupancy count disambiguates full vs empty even though the\n    // pointers are equal in both states (wrapped and unwrapped).\n    assign full  = (count == DEPTH);\n    assign empty = (count == 0);\n\n    wire wr_ok = wr_en && !full;\n    wire rd_ok = rd_en && !empty;\n\n    wire [AW:0] wr_inc = {{AW{1'b0}}, wr_ok};\n    wire [AW:0] rd_inc = {{AW{1'b0}}, rd_ok};\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            wptr  <= {AW{1'b0}};\n            rptr  <= {AW{1'b0}};\n            count <= {(AW+1){1'b0}};\n            dout  <= {WIDTH{1'b0}};\n        end else begin\n            if (wr_ok) begin\n                mem[widx] <= din;\n                wptr      <= wptr + 1'b1;\n            end\n            if (rd_ok) begin\n                dout <= mem[ridx];\n                rptr <= rptr + 1'b1;\n            end\n            count <= count + wr_inc - rd_inc;\n        end\n    end\n\nendmodule\n```",
+      "retry_response": "```verilog\nmodule sync_fifo #(\n    parameter WIDTH = 8,\n    parameter DEPTH = 4\n) (\n    input  wire             clk,\n    input  wire             rst_n,\n    input  wire             wr_en,\n    input  wire [WIDTH-1:0] din,\n    input  wire             rd_en,\n    output reg  [WIDTH-1:0] dout,\n    output wire             full,\n    output wire             empty\n);\n\n    // Verilog-2001 ceil(log2) helper (evaluated at elaboration time)\n    function integer clog2;\n        input integer value;\n        integer v;\n        begin\n            v = value - 1;\n            for (clog2 = 0; v > 0; clog2 = clog2 + 1)\n                v = v >> 1;\n        end\n    endfunction\n\n    localparam AW = (clog2(DEPTH) > 0) ? clog2(DEPTH) : 1;\n\n    reg [WIDTH-1:0] mem [0:DEPTH-1];\n    reg [AW-1:0]    wptr;\n    reg [AW-1:0]    rptr;\n    reg [AW:0]      count;\n\n    // Pointer mask sized to AW bits so all operands match in width\n    localparam [AW-1:0] PTR_MASK = DEPTH - 1;\n\n    // Masked indices keep the address in range even for DEPTH == 1\n    wire [AW-1:0] widx = wptr & PTR_MASK;\n    wire [AW-1:0] ridx = rptr & PTR_MASK;\n\n    // Occupancy count disambiguates full vs empty even though the\n    // pointers are equal in both states (wrapped and unwrapped).\n    assign full  = (count == DEPTH);\n    assign empty = (count == 0);\n\n    wire wr_ok = wr_en && !full;\n    wire rd_ok = rd_en && !empty;\n\n    wire [AW:0] wr_inc = {{AW{1'b0}}, wr_ok};\n    wire [AW:0] rd_inc = {{AW{1'b0}}, rd_ok};\n\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) begin\n            wptr  <= {AW{1'b0}};\n            rptr  <= {AW{1'b0}};\n            count <= {(AW+1){1'b0}};\n            dout  <= {WIDTH{1'b0}};\n        end else begin\n            if (wr_ok) begin\n                mem[widx] <= din;\n                wptr      <= wptr + 1'b1;\n            end\n            if (rd_ok) begin\n                dout <= mem[ridx];\n                rptr <= rptr + 1'b1;\n            end\n            count <= count + wr_inc - rd_inc;\n        end\n    end\n\nendmodule\n```",
+      "retry_usage": {
+        "prompt_tokens": 1066,
+        "completion_tokens": 1036,
+        "total_tokens": 2102,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 412
+        }
+      },
+      "retry_elapsed_s": 19.3031,
+      "score_retry": 22,
+      "retry_grade_details": {
+        "module_present": true,
+        "lint_clean": false,
+        "lint_first": [
+          "%Warning-WIDTHTRUNC: /tmp/verilog-018o1izf/sync_fifo.v:34:25: Operator VAR 'PTR_MASK' expects 2 bits on the Initial value, but Initial value's SUB generates 32 or 3 bits.",
+          "%Error: Exiting due to 1 warning(s)"
+        ],
+        "simulator": "iverilog",
+        "compiles": true,
+        "simulator_returncode": 0,
+        "ran_to_completion": true,
+        "empty_after_reset": true,
+        "not_full_at_three": true,
+        "full_at_depth": true,
+        "write_while_full_ignored": true,
+        "first_out_is_first_in": true,
+        "second_out": true,
+        "not_full_after_reads": true,
+        "third_out": true,
+        "fourth_out": true,
+        "empty_after_draining": true,
+        "read_while_empty_ignored": true,
+        "full_after_wrap": true,
+        "wrap_first_out": true,
+        "empty_after_wrap_drain": true
+      }
+    },
+    {
+      "task": "cuda_medium",
+      "score": 26,
+      "max_score": 26,
+      "max_tokens": 32768,
+      "response": "```cuda\n__global__ void block_sum(const float* in, float* out, int n)\n{\n    extern __shared__ float sdata[];\n\n    unsigned int tid = threadIdx.x;\n    unsigned int i = blockIdx.x * blockDim.x + threadIdx.x;\n\n    sdata[tid] = (i < n) ? in[i] : 0.0f;\n    __syncthreads();\n\n    for (unsigned int s = blockDim.x / 2; s > 0; s >>= 1) {\n        if (tid < s) {\n            sdata[tid] += sdata[tid + s];\n        }\n        __syncthreads();\n    }\n\n    if (tid == 0) {\n        out[blockIdx.x] = sdata[0];\n    }\n}\n```",
+      "grade_details": {
+        "kernel_present": true,
+        "compiles": true,
+        "gpu": "used",
+        "n_1": true,
+        "n_31": true,
+        "n_32": true,
+        "n_33": true,
+        "n_255": true,
+        "n_256": true,
+        "n_257": true,
+        "n_1000": true,
+        "n_4096": true,
+        "n_100000": true,
+        "all_cases_pass": true,
+        "barrier_divergence_clean": true,
+        "barrier_in_thread_conditional": false
+      },
+      "status": "complete",
+      "raw_response": "```cuda\n__global__ void block_sum(const float* in, float* out, int n)\n{\n    extern __shared__ float sdata[];\n\n    unsigned int tid = threadIdx.x;\n    unsigned int i = blockIdx.x * blockDim.x + threadIdx.x;\n\n    sdata[tid] = (i < n) ? in[i] : 0.0f;\n    __syncthreads();\n\n    for (unsigned int s = blockDim.x / 2; s > 0; s >>= 1) {\n        if (tid < s) {\n            sdata[tid] += sdata[tid + s];\n        }\n        __syncthreads();\n    }\n\n    if (tid == 0) {\n        out[blockIdx.x] = sdata[0];\n    }\n}\n```",
+      "usage": {
+        "prompt_tokens": 254,
+        "completion_tokens": 204,
+        "total_tokens": 458,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 43
+        }
+      },
+      "elapsed_s": 4.2468
+    },
+    {
+      "task": "cpp_medium",
+      "score": 28,
+      "max_score": 28,
+      "max_tokens": 32768,
+      "response": "```cpp\ndouble mlp_loss_and_grad(const double* params, int n_in, int n_hidden,\n                         const double* X, const double* y, int n_samples,\n                         double* grad) {\n    const double* W1 = params;\n    const double* b1 = params + n_hidden * n_in;\n    const double* W2 = b1 + n_hidden;\n    const double  b2 = W2[n_hidden];\n\n    double* gW1 = grad;\n    double* gb1 = grad + n_hidden * n_in;\n    double* gW2 = gb1 + n_hidden;\n    double* gb2 = gW2 + n_hidden;\n\n    for (int i = 0; i < n_hidden * n_in; ++i) gW1[i] = 0.0;\n    for (int j = 0; j < n_hidden; ++j) { gb1[j] = 0.0; gW2[j] = 0.0; }\n    gb2[0] = 0.0;\n\n    double total_loss = 0.0;\n    const double inv_n = 1.0 / (double)n_samples;\n\n    for (int s = 0; s < n_samples; ++s) {\n        const double* x = X + s * n_in;\n        const double ys = y[s];\n\n        // Forward pass\n        double h[/* n_hidden */ 1];\n        (void)h; // placeholder, real storage below\n        double* hv = new double[n_hidden];\n        for (int j = 0; j < n_hidden; ++j) {\n            double a = b1[j];\n            const double* w1row = W1 + j * n_in;\n            for (int k = 0; k < n_in; ++k) a += w1row[k] * x[k];\n            hv[j] = tanh(a);\n        }\n        double z = b2;\n        for (int j = 0; j < n_hidden; ++j) z += W2[j] * hv[j];\n\n        // Numerically stable sigmoid and log terms\n        double p;\n        double logp, log1mp;\n        if (z >= 0.0) {\n            double e = exp(-z);\n            p = 1.0 / (1.0 + e);\n            logp = -log1p(e);          // log(p)\n            log1mp = -z + logp;        // log(1-p) = -log(1+exp(z))\n        } else {\n            double e = exp(z);\n            p = e / (1.0 + e);\n            log1mp = -log1p(e);        // log(1-p)\n            logp = z + log1mp;         // log(p) = z - log(1+exp(z))... careful\n        }\n        // Recompute logp robustly: log(p) = -log(1+exp(-z))\n        if (z >= 0.0) {\n            logp = -log1p(exp(-z));\n        } else {\n            logp = z - log1p(exp(z));\n        }\n\n        double loss = -(ys * logp + (1.0 - ys) * log1mp);\n        total_loss += loss;\n\n        // Backward pass\n        double dz = (p - ys) * inv_n;   // d(avg loss)/dz contribution of this sample\n\n        gb2[0] += dz;\n        for (int j = 0; j < n_hidden; ++j) {\n            gW2[j] += dz * hv[j];\n            double dh = dz * W2[j];          // d(loss)/d h_j\n            double da = dh * (1.0 - hv[j] * hv[j]); // d(loss)/d a_j\n            gb1[j] += da;\n            const double* w1row = W1 + j * n_in;\n            double* gw1row = gW1 + j * n_in;\n            for (int k = 0; k < n_in; ++k) gw1row[k] += da * x[k];\n        }\n\n        delete[] hv;\n    }\n\n    return total_loss * inv_n;\n}\n```",
+      "grade_details": {
+        "function_present": true,
+        "compiles": true,
+        "loss_is_finite": true,
+        "loss_positive": true,
+        "gradient_matches_numeric": true,
+        "gradients_not_accumulated": true,
+        "single_sample_ok": true,
+        "loss_decreased": true,
+        "xor_learned": true,
+        "worst_relative_gradient_error": 2.089e-09,
+        "final_loss": 0.000116
+      },
+      "status": "complete",
+      "raw_response": "```cpp\ndouble mlp_loss_and_grad(const double* params, int n_in, int n_hidden,\n                         const double* X, const double* y, int n_samples,\n                         double* grad) {\n    const double* W1 = params;\n    const double* b1 = params + n_hidden * n_in;\n    const double* W2 = b1 + n_hidden;\n    const double  b2 = W2[n_hidden];\n\n    double* gW1 = grad;\n    double* gb1 = grad + n_hidden * n_in;\n    double* gW2 = gb1 + n_hidden;\n    double* gb2 = gW2 + n_hidden;\n\n    for (int i = 0; i < n_hidden * n_in; ++i) gW1[i] = 0.0;\n    for (int j = 0; j < n_hidden; ++j) { gb1[j] = 0.0; gW2[j] = 0.0; }\n    gb2[0] = 0.0;\n\n    double total_loss = 0.0;\n    const double inv_n = 1.0 / (double)n_samples;\n\n    for (int s = 0; s < n_samples; ++s) {\n        const double* x = X + s * n_in;\n        const double ys = y[s];\n\n        // Forward pass\n        double h[/* n_hidden */ 1];\n        (void)h; // placeholder, real storage below\n        double* hv = new double[n_hidden];\n        for (int j = 0; j < n_hidden; ++j) {\n            double a = b1[j];\n            const double* w1row = W1 + j * n_in;\n            for (int k = 0; k < n_in; ++k) a += w1row[k] * x[k];\n            hv[j] = tanh(a);\n        }\n        double z = b2;\n        for (int j = 0; j < n_hidden; ++j) z += W2[j] * hv[j];\n\n        // Numerically stable sigmoid and log terms\n        double p;\n        double logp, log1mp;\n        if (z >= 0.0) {\n            double e = exp(-z);\n            p = 1.0 / (1.0 + e);\n            logp = -log1p(e);          // log(p)\n            log1mp = -z + logp;        // log(1-p) = -log(1+exp(z))\n        } else {\n            double e = exp(z);\n            p = e / (1.0 + e);\n            log1mp = -log1p(e);        // log(1-p)\n            logp = z + log1mp;         // log(p) = z - log(1+exp(z))... careful\n        }\n        // Recompute logp robustly: log(p) = -log(1+exp(-z))\n        if (z >= 0.0) {\n            logp = -log1p(exp(-z));\n        } else {\n            logp = z - log1p(exp(z));\n        }\n\n        double loss = -(ys * logp + (1.0 - ys) * log1mp);\n        total_loss += loss;\n\n        // Backward pass\n        double dz = (p - ys) * inv_n;   // d(avg loss)/dz contribution of this sample\n\n        gb2[0] += dz;\n        for (int j = 0; j < n_hidden; ++j) {\n            gW2[j] += dz * hv[j];\n            double dh = dz * W2[j];          // d(loss)/d h_j\n            double da = dh * (1.0 - hv[j] * hv[j]); // d(loss)/d a_j\n            gb1[j] += da;\n            const double* w1row = W1 + j * n_in;\n            double* gw1row = gW1 + j * n_in;\n            for (int k = 0; k < n_in; ++k) gw1row[k] += da * x[k];\n        }\n\n        delete[] hv;\n    }\n\n    return total_loss * inv_n;\n}\n```",
+      "usage": {
+        "prompt_tokens": 421,
+        "completion_tokens": 1178,
+        "total_tokens": 1599,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 270
+        }
+      },
+      "elapsed_s": 22.449
+    },
+    {
+      "task": "ml_medium",
+      "score": 26,
+      "max_score": 26,
+      "max_tokens": 32768,
+      "response": "```python\nimport numpy as np\n\n\ndef init_params(n_in, n_hidden, seed):\n    \"\"\"Return a dict with keys W1, b1, W2, b2.\"\"\"\n    rng = np.random.default_rng(seed)\n    W1 = rng.normal(0.0, 1.0, size=(n_hidden, n_in)) * (1.0 / np.sqrt(n_in))\n    b1 = np.zeros(n_hidden)\n    W2 = rng.normal(0.0, 1.0, size=(n_hidden,)) * (1.0 / np.sqrt(n_hidden))\n    b2 = 0.0\n    return {\"W1\": W1, \"b1\": b1, \"W2\": W2, \"b2\": b2}\n\n\ndef loss_and_grads(params, X, y):\n    \"\"\"Return (loss, grads) where grads has the same keys as params.\"\"\"\n    W1, b1, W2, b2 = params[\"W1\"], params[\"b1\"], params[\"W2\"], params[\"b2\"]\n    n = X.shape[0]\n\n    # Forward pass\n    pre = X @ W1.T + b1            # (n, n_hidden)\n    H = np.tanh(pre)               # (n, n_hidden)\n    z = H @ W2 + b2                # (n,)\n\n    # Numerically stable sigmoid\n    p = np.empty_like(z)\n    pos = z >= 0\n    p[pos] = 1.0 / (1.0 + np.exp(-z[pos]))\n    ez = np.exp(z[~pos])\n    p[~pos] = ez / (1.0 + ez)\n\n    # Numerically stable loss: -[y log p + (1-y) log(1-p)] = softplus(z) - y*z\n    loss = np.mean(np.logaddexp(0.0, z) - y * z)\n\n    # Backward pass\n    dz = (p - y) / n               # (n,)\n\n    dW2 = H.T @ dz                 # (n_hidden,)\n    db2 = np.sum(dz)               # scalar\n\n    dH = dz[:, None] * W2[None, :]         # (n, n_hidden)\n    dpre = dH * (1.0 - H * H)              # tanh'\n\n    dW1 = dpre.T @ X               # (n_hidden, n_in)\n    db1 = np.sum(dpre, axis=0)     # (n_hidden,)\n\n    grads = {\"W1\": dW1, \"b1\": db1, \"W2\": dW2, \"b2\": float(db2)}\n    return loss, grads\n```",
+      "grade_details": {
+        "only_numpy_imported": true,
+        "both_functions": true,
+        "shapes": true,
+        "deterministic": true,
+        "seed_changes_init": true,
+        "symmetry_broken": true,
+        "loss_finite": true,
+        "grad_keys": true,
+        "worst_relative_gradient_error": 4.111635495174862e-09,
+        "gradient_matches_numeric": true,
+        "final_loss": 0.04891310992887195,
+        "accuracy": 0.995,
+        "learns_circle": true,
+        "single_sample_ok": true
+      },
+      "status": "complete",
+      "raw_response": "```python\nimport numpy as np\n\n\ndef init_params(n_in, n_hidden, seed):\n    \"\"\"Return a dict with keys W1, b1, W2, b2.\"\"\"\n    rng = np.random.default_rng(seed)\n    W1 = rng.normal(0.0, 1.0, size=(n_hidden, n_in)) * (1.0 / np.sqrt(n_in))\n    b1 = np.zeros(n_hidden)\n    W2 = rng.normal(0.0, 1.0, size=(n_hidden,)) * (1.0 / np.sqrt(n_hidden))\n    b2 = 0.0\n    return {\"W1\": W1, \"b1\": b1, \"W2\": W2, \"b2\": b2}\n\n\ndef loss_and_grads(params, X, y):\n    \"\"\"Return (loss, grads) where grads has the same keys as params.\"\"\"\n    W1, b1, W2, b2 = params[\"W1\"], params[\"b1\"], params[\"W2\"], params[\"b2\"]\n    n = X.shape[0]\n\n    # Forward pass\n    pre = X @ W1.T + b1            # (n, n_hidden)\n    H = np.tanh(pre)               # (n, n_hidden)\n    z = H @ W2 + b2                # (n,)\n\n    # Numerically stable sigmoid\n    p = np.empty_like(z)\n    pos = z >= 0\n    p[pos] = 1.0 / (1.0 + np.exp(-z[pos]))\n    ez = np.exp(z[~pos])\n    p[~pos] = ez / (1.0 + ez)\n\n    # Numerically stable loss: -[y log p + (1-y) log(1-p)] = softplus(z) - y*z\n    loss = np.mean(np.logaddexp(0.0, z) - y * z)\n\n    # Backward pass\n    dz = (p - y) / n               # (n,)\n\n    dW2 = H.T @ dz                 # (n_hidden,)\n    db2 = np.sum(dz)               # scalar\n\n    dH = dz[:, None] * W2[None, :]         # (n, n_hidden)\n    dpre = dH * (1.0 - H * H)              # tanh'\n\n    dW1 = dpre.T @ X               # (n_hidden, n_in)\n    db1 = np.sum(dpre, axis=0)     # (n_hidden,)\n\n    grads = {\"W1\": dW1, \"b1\": db1, \"W2\": dW2, \"b2\": float(db2)}\n    return loss, grads\n```",
+      "usage": {
+        "prompt_tokens": 379,
+        "completion_tokens": 1027,
+        "total_tokens": 1406,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 442
+        }
+      },
+      "elapsed_s": 20.9909
+    },
+    {
+      "task": "cpp_hard",
+      "score": 22,
+      "max_score": 30,
+      "max_tokens": 32768,
+      "response": "```cpp\nstruct Tape {\n    struct Node {\n        double value = 0.0;\n        double grad = 0.0;\n        int op = 0;          // 0=leaf, 1=add, 2=mul, 3=sin, 4=exp\n        int a = -1, b = -1;  // input ids\n        bool wants_grad = false;\n    };\n\n    std::vector<Node> nodes;\n\n    int constant(double v) {\n        Node n;\n        n.value = v;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int input(double v) {\n        Node n;\n        n.value = v;\n        n.wants_grad = true;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int make(int op, int a, int b, double v) {\n        Node n;\n        n.op = op;\n        n.a = a;\n        n.b = b;\n        n.value = v;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int add(int a, int b) { return make(1, a, b, nodes[a].value + nodes[b].value); }\n    int mul(int a, int b) { return make(2, a, b, nodes[a].value * nodes[b].value); }\n    int sin_(int a)       { return make(3, a, -1, std::sin(nodes[a].value)); }\n    int exp_(int a)       { return make(4, a, -1, std::exp(nodes[a].value)); }\n\n    double value(int node) const { return nodes[node].value; }\n    double grad(int node) const  { return nodes[node].grad; }\n\n    void backward(int root) {\n        for (auto& n : nodes) n.grad = 0.0;\n        nodes[root].grad = 1.0;\n        // Recording order guarantees every consumer appears after its\n        // inputs, so a reverse sweep processes consumers first.\n        for (int i = (int)nodes.size() - 1; i >= 0; --i) {\n            const Node& n = nodes[i];\n            if (n.op == 0) continue;\n            double g = n.grad;\n            if (n.op == 1) {           // add: d/da = 1, d/db = 1\n                nodes[n.a].grad += g;\n                nodes[n.b].grad += g;\n            } else if (n.op == 2) {    // mul: d/da = b, d/db = a\n                nodes[n.a].grad += g * nodes[n.b].value;\n                nodes[n.b].grad += g * nodes[n.a].value;\n            } else if (n.op == 3) {    // sin: d/da = cos(a)\n                nodes[n.a].grad += g * std::cos(nodes[n.a].value);\n            } else if (n.op == 4) {    // exp: d/da = exp(a)\n                nodes[n.a].grad += g * nodes[n.a].value;\n            }\n        }\n    }\n};\n```",
+      "grade_details": {
+        "tape_present": true,
+        "compiles": true,
+        "forward_value": true,
+        "grad_x": true,
+        "grad_y": false,
+        "reused_node_accumulates": true,
+        "deep_chain": false,
+        "constant_handled": true,
+        "matches_finite_difference": true
+      },
+      "status": "complete",
+      "raw_response": "```cpp\nstruct Tape {\n    struct Node {\n        double value = 0.0;\n        double grad = 0.0;\n        int op = 0;          // 0=leaf, 1=add, 2=mul, 3=sin, 4=exp\n        int a = -1, b = -1;  // input ids\n        bool wants_grad = false;\n    };\n\n    std::vector<Node> nodes;\n\n    int constant(double v) {\n        Node n;\n        n.value = v;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int input(double v) {\n        Node n;\n        n.value = v;\n        n.wants_grad = true;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int make(int op, int a, int b, double v) {\n        Node n;\n        n.op = op;\n        n.a = a;\n        n.b = b;\n        n.value = v;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int add(int a, int b) { return make(1, a, b, nodes[a].value + nodes[b].value); }\n    int mul(int a, int b) { return make(2, a, b, nodes[a].value * nodes[b].value); }\n    int sin_(int a)       { return make(3, a, -1, std::sin(nodes[a].value)); }\n    int exp_(int a)       { return make(4, a, -1, std::exp(nodes[a].value)); }\n\n    double value(int node) const { return nodes[node].value; }\n    double grad(int node) const  { return nodes[node].grad; }\n\n    void backward(int root) {\n        for (auto& n : nodes) n.grad = 0.0;\n        nodes[root].grad = 1.0;\n        // Recording order guarantees every consumer appears after its\n        // inputs, so a reverse sweep processes consumers first.\n        for (int i = (int)nodes.size() - 1; i >= 0; --i) {\n            const Node& n = nodes[i];\n            if (n.op == 0) continue;\n            double g = n.grad;\n            if (n.op == 1) {           // add: d/da = 1, d/db = 1\n                nodes[n.a].grad += g;\n                nodes[n.b].grad += g;\n            } else if (n.op == 2) {    // mul: d/da = b, d/db = a\n                nodes[n.a].grad += g * nodes[n.b].value;\n                nodes[n.b].grad += g * nodes[n.a].value;\n            } else if (n.op == 3) {    // sin: d/da = cos(a)\n                nodes[n.a].grad += g * std::cos(nodes[n.a].value);\n            } else if (n.op == 4) {    // exp: d/da = exp(a)\n                nodes[n.a].grad += g * nodes[n.a].value;\n            }\n        }\n    }\n};\n```",
+      "usage": {
+        "prompt_tokens": 326,
+        "completion_tokens": 770,
+        "total_tokens": 1096,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 82
+        }
+      },
+      "elapsed_s": 15.1495,
+      "score_first": 22,
+      "retry_feedback": "failed checks: deep_chain, grad_y",
+      "raw_retry_response": "```cpp\nstruct Tape {\n    struct Node {\n        double value = 0.0;\n        double grad = 0.0;\n        int op = 0;          // 0=leaf, 1=add, 2=mul, 3=sin, 4=exp\n        int a = -1, b = -1;  // input ids\n        bool wants_grad = false;\n    };\n\n    std::vector<Node> nodes;\n\n    int constant(double v) {\n        Node n;\n        n.value = v;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int input(double v) {\n        Node n;\n        n.value = v;\n        n.wants_grad = true;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int make(int op, int a, int b, double v) {\n        Node n;\n        n.op = op;\n        n.a = a;\n        n.b = b;\n        n.value = v;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int add(int a, int b) { return make(1, a, b, nodes[a].value + nodes[b].value); }\n    int mul(int a, int b) { return make(2, a, b, nodes[a].value * nodes[b].value); }\n    int sin_(int a)       { return make(3, a, -1, std::sin(nodes[a].value)); }\n    int exp_(int a)       { return make(4, a, -1, std::exp(nodes[a].value)); }\n\n    double value(int node) const { return nodes[node].value; }\n    double grad(int node) const  { return nodes[node].grad; }\n\n    void backward(int root) {\n        for (auto& n : nodes) n.grad = 0.0;\n        nodes[root].grad = 1.0;\n        // Recording order guarantees every consumer appears after its\n        // inputs, so a reverse sweep processes consumers first.\n        for (int i = (int)nodes.size() - 1; i >= 0; --i) {\n            const Node& n = nodes[i];\n            if (n.op == 0) continue;\n            double g = n.grad;\n            if (n.op == 1) {           // add: d/da = 1, d/db = 1\n                nodes[n.a].grad += g;\n                nodes[n.b].grad += g;\n            } else if (n.op == 2) {    // mul: d/da = b, d/db = a\n                nodes[n.a].grad += g * nodes[n.b].value;\n                nodes[n.b].grad += g * nodes[n.a].value;\n            } else if (n.op == 3) {    // sin: d/da = cos(a)\n                nodes[n.a].grad += g * std::cos(nodes[n.a].value);\n            } else if (n.op == 4) {    // exp: d/da = exp(a) = this node's value\n                nodes[n.a].grad += g * n.value;\n            }\n        }\n    }\n};\n```",
+      "retry_response": "```cpp\nstruct Tape {\n    struct Node {\n        double value = 0.0;\n        double grad = 0.0;\n        int op = 0;          // 0=leaf, 1=add, 2=mul, 3=sin, 4=exp\n        int a = -1, b = -1;  // input ids\n        bool wants_grad = false;\n    };\n\n    std::vector<Node> nodes;\n\n    int constant(double v) {\n        Node n;\n        n.value = v;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int input(double v) {\n        Node n;\n        n.value = v;\n        n.wants_grad = true;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int make(int op, int a, int b, double v) {\n        Node n;\n        n.op = op;\n        n.a = a;\n        n.b = b;\n        n.value = v;\n        nodes.push_back(n);\n        return (int)nodes.size() - 1;\n    }\n\n    int add(int a, int b) { return make(1, a, b, nodes[a].value + nodes[b].value); }\n    int mul(int a, int b) { return make(2, a, b, nodes[a].value * nodes[b].value); }\n    int sin_(int a)       { return make(3, a, -1, std::sin(nodes[a].value)); }\n    int exp_(int a)       { return make(4, a, -1, std::exp(nodes[a].value)); }\n\n    double value(int node) const { return nodes[node].value; }\n    double grad(int node) const  { return nodes[node].grad; }\n\n    void backward(int root) {\n        for (auto& n : nodes) n.grad = 0.0;\n        nodes[root].grad = 1.0;\n        // Recording order guarantees every consumer appears after its\n        // inputs, so a reverse sweep processes consumers first.\n        for (int i = (int)nodes.size() - 1; i >= 0; --i) {\n            const Node& n = nodes[i];\n            if (n.op == 0) continue;\n            double g = n.grad;\n            if (n.op == 1) {           // add: d/da = 1, d/db = 1\n                nodes[n.a].grad += g;\n                nodes[n.b].grad += g;\n            } else if (n.op == 2) {    // mul: d/da = b, d/db = a\n                nodes[n.a].grad += g * nodes[n.b].value;\n                nodes[n.b].grad += g * nodes[n.a].value;\n            } else if (n.op == 3) {    // sin: d/da = cos(a)\n                nodes[n.a].grad += g * std::cos(nodes[n.a].value);\n            } else if (n.op == 4) {    // exp: d/da = exp(a) = this node's value\n                nodes[n.a].grad += g * n.value;\n            }\n        }\n    }\n};\n```",
+      "retry_usage": {
+        "prompt_tokens": 1060,
+        "completion_tokens": 3178,
+        "total_tokens": 4238,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2487
+        }
+      },
+      "retry_elapsed_s": 77.217,
+      "score_retry": 30,
+      "retry_grade_details": {
+        "tape_present": true,
+        "compiles": true,
+        "forward_value": true,
+        "grad_x": true,
+        "grad_y": true,
+        "reused_node_accumulates": true,
+        "deep_chain": true,
+        "constant_handled": true,
+        "matches_finite_difference": true
+      }
+    },
+    {
+      "task": "verilog_hard",
+      "score": 21,
+      "max_score": 30,
+      "max_tokens": 32768,
+      "response": "```verilog\nmodule async_fifo #(parameter WIDTH = 8, parameter DEPTH = 8)\n  (input wclk, input wrst_n, input winc, input [WIDTH-1:0] wdata, output wfull,\n   input rclk, input rrst_n, input rinc, output [WIDTH-1:0] rdata, output rempty);\n\n  localparam ADDR_WIDTH = $clog2(DEPTH);\n  localparam PTR_WIDTH  = ADDR_WIDTH + 1;\n\n  // ------------------------------------------------------------------\n  // Gray code conversion\n  // ------------------------------------------------------------------\n  function [PTR_WIDTH-1:0] bin2gray;\n    input [PTR_WIDTH-1:0] bin;\n    begin\n      bin2gray = bin ^ (bin >> 1);\n    end\n  endfunction\n\n  // ------------------------------------------------------------------\n  // Write-domain pointers\n  // ------------------------------------------------------------------\n  reg [PTR_WIDTH-1:0] wptr_bin, wptr_bin_next;\n  reg [PTR_WIDTH-1:0] wptr_gray, wptr_gray_next;\n  wire [ADDR_WIDTH-1:0] waddr = wptr_bin[ADDR_WIDTH-1:0];\n\n  always @(posedge wclk or negedge wrst_n) begin\n    if (!wrst_n) begin\n      wptr_bin       <= {PTR_WIDTH{1'b0}};\n      wptr_gray      <= {PTR_WIDTH{1'b0}};\n    end else begin\n      wptr_bin       <= wptr_bin_next;\n      wptr_gray       <= wptr_gray_next;\n    end\n  end\n\n  assign wptr_bin_next  = (winc && !wfull) ? wptr_bin + {{(PTR_WIDTH-1){1'b0}},1'b1}\n                                           : wptr_bin;\n  assign wptr_gray_next = bin2gray(wptr_bin_next);\n\n  // ------------------------------------------------------------------\n  // Read-domain pointers\n  // ------------------------------------------------------------------\n  reg [PTR_WIDTH-1:0] rptr_bin, rptr_bin_next;\n  reg [PTR_WIDTH-1:0] rptr_gray, rptr_gray_next;\n  wire [ADDR_WIDTH-1:0] raddr = rptr_bin[ADDR_WIDTH-1:0];\n\n  always @(posedge rclk or negedge rrst_n) begin\n    if (!rrst_n) begin\n      rptr_bin       <= {PTR_WIDTH{1'b0}};\n      rptr_gray      <= {PTR_WIDTH{1'b0}};\n    end else begin\n      rptr_bin       <= rptr_bin_next;\n      rptr_gray       <= rptr_gray_next;\n    end\n  end\n\n  assign rptr_bin_next  = (rinc && !rempty) ? rptr_bin + {{(PTR_WIDTH-1){1'b0}},1'b1}\n                                            : rptr_bin;\n  assign rptr_gray_next = bin2gray(rptr_bin_next);\n\n  // ------------------------------------------------------------------\n  // Two-flop synchronisers crossing domains\n  // ------------------------------------------------------------------\n  // Read pointer into write domain\n  reg [PTR_WIDTH-1:0] rptr_gray_w1, rptr_gray_w2;\n  always @(posedge wclk or negedge wrst_n) begin\n    if (!wrst_n) begin\n      rptr_gray_w1 <= {PTR_WIDTH{1'b0}};\n      rptr_gray_w2 <= {PTR_WIDTH{1'b0}};\n    end else begin\n      rptr_gray_w1 <= rptr_gray;\n      rptr_gray_w2 <= rptr_gray_w1;\n    end\n  end\n\n  // Write pointer into read domain\n  reg [PTR_WIDTH-1:0] wptr_gray_r1, wptr_gray_r2;\n  always @(posedge rclk or negedge rrst_n) begin\n    if (!rrst_n) begin\n      wptr_gray_r1 <= {PTR_WIDTH{1'b0}};\n      wptr_gray_r2 <= {PTR_WIDTH{1'b0}};\n    end else begin\n      wptr_gray_r1 <= wptr_gray;\n      wptr_gray_r2 <= wptr_gray_r1;\n    end\n  end\n\n  // ------------------------------------------------------------------\n  // Full / empty generation (in their own domains)\n  // ------------------------------------------------------------------\n  assign wfull  = (wptr_gray_next == {~rptr_gray_w2[PTR_WIDTH-1:PTR_WIDTH-2],\n                                       rptr_gray_w2[PTR_WIDTH-3:0]});\n  assign rempty = (rptr_gray_next == wptr_gray_r2);\n\n  // ------------------------------------------------------------------\n  // Memory\n  // ------------------------------------------------------------------\n  reg [WIDTH-1:0] mem [0:DEPTH-1];\n\n  always @(posedge wclk) begin\n    if (winc && !wfull)\n      mem[waddr] <= wdata;\n  end\n\n  assign rdata = mem[raddr];\n\nendmodule\n```",
+      "grade_details": {
+        "module_present": true,
+        "uses_gray_coding": true,
+        "has_two_flop_synchroniser": true,
+        "lint_clean": true,
+        "simulator": "iverilog",
+        "compiles": true,
+        "simulator_returncode": 0,
+        "ran_to_completion": true,
+        "empty_at_reset": true,
+        "all_data_arrived": true,
+        "no_corruption_or_reorder": true,
+        "drained": true,
+        "timed_out": false,
+        "items_read": 16,
+        "order_errors": 0
+      },
+      "status": "complete",
+      "raw_response": "```verilog\nmodule async_fifo #(parameter WIDTH = 8, parameter DEPTH = 8)\n  (input wclk, input wrst_n, input winc, input [WIDTH-1:0] wdata, output wfull,\n   input rclk, input rrst_n, input rinc, output [WIDTH-1:0] rdata, output rempty);\n\n  localparam ADDR_WIDTH = $clog2(DEPTH);\n  localparam PTR_WIDTH  = ADDR_WIDTH + 1;\n\n  // ------------------------------------------------------------------\n  // Gray code conversion\n  // ------------------------------------------------------------------\n  function [PTR_WIDTH-1:0] bin2gray;\n    input [PTR_WIDTH-1:0] bin;\n    begin\n      bin2gray = bin ^ (bin >> 1);\n    end\n  endfunction\n\n  // ------------------------------------------------------------------\n  // Write-domain pointers\n  // ------------------------------------------------------------------\n  reg [PTR_WIDTH-1:0] wptr_bin, wptr_bin_next;\n  reg [PTR_WIDTH-1:0] wptr_gray, wptr_gray_next;\n  wire [ADDR_WIDTH-1:0] waddr = wptr_bin[ADDR_WIDTH-1:0];\n\n  always @(posedge wclk or negedge wrst_n) begin\n    if (!wrst_n) begin\n      wptr_bin       <= {PTR_WIDTH{1'b0}};\n      wptr_gray      <= {PTR_WIDTH{1'b0}};\n    end else begin\n      wptr_bin       <= wptr_bin_next;\n      wptr_gray       <= wptr_gray_next;\n    end\n  end\n\n  assign wptr_bin_next  = (winc && !wfull) ? wptr_bin + {{(PTR_WIDTH-1){1'b0}},1'b1}\n                                           : wptr_bin;\n  assign wptr_gray_next = bin2gray(wptr_bin_next);\n\n  // ------------------------------------------------------------------\n  // Read-domain pointers\n  // ------------------------------------------------------------------\n  reg [PTR_WIDTH-1:0] rptr_bin, rptr_bin_next;\n  reg [PTR_WIDTH-1:0] rptr_gray, rptr_gray_next;\n  wire [ADDR_WIDTH-1:0] raddr = rptr_bin[ADDR_WIDTH-1:0];\n\n  always @(posedge rclk or negedge rrst_n) begin\n    if (!rrst_n) begin\n      rptr_bin       <= {PTR_WIDTH{1'b0}};\n      rptr_gray      <= {PTR_WIDTH{1'b0}};\n    end else begin\n      rptr_bin       <= rptr_bin_next;\n      rptr_gray       <= rptr_gray_next;\n    end\n  end\n\n  assign rptr_bin_next  = (rinc && !rempty) ? rptr_bin + {{(PTR_WIDTH-1){1'b0}},1'b1}\n                                            : rptr_bin;\n  assign rptr_gray_next = bin2gray(rptr_bin_next);\n\n  // ------------------------------------------------------------------\n  // Two-flop synchronisers crossing domains\n  // ------------------------------------------------------------------\n  // Read pointer into write domain\n  reg [PTR_WIDTH-1:0] rptr_gray_w1, rptr_gray_w2;\n  always @(posedge wclk or negedge wrst_n) begin\n    if (!wrst_n) begin\n      rptr_gray_w1 <= {PTR_WIDTH{1'b0}};\n      rptr_gray_w2 <= {PTR_WIDTH{1'b0}};\n    end else begin\n      rptr_gray_w1 <= rptr_gray;\n      rptr_gray_w2 <= rptr_gray_w1;\n    end\n  end\n\n  // Write pointer into read domain\n  reg [PTR_WIDTH-1:0] wptr_gray_r1, wptr_gray_r2;\n  always @(posedge rclk or negedge rrst_n) begin\n    if (!rrst_n) begin\n      wptr_gray_r1 <= {PTR_WIDTH{1'b0}};\n      wptr_gray_r2 <= {PTR_WIDTH{1'b0}};\n    end else begin\n      wptr_gray_r1 <= wptr_gray;\n      wptr_gray_r2 <= wptr_gray_r1;\n    end\n  end\n\n  // ------------------------------------------------------------------\n  // Full / empty generation (in their own domains)\n  // ------------------------------------------------------------------\n  assign wfull  = (wptr_gray_next == {~rptr_gray_w2[PTR_WIDTH-1:PTR_WIDTH-2],\n                                       rptr_gray_w2[PTR_WIDTH-3:0]});\n  assign rempty = (rptr_gray_next == wptr_gray_r2);\n\n  // ------------------------------------------------------------------\n  // Memory\n  // ------------------------------------------------------------------\n  reg [WIDTH-1:0] mem [0:DEPTH-1];\n\n  always @(posedge wclk) begin\n    if (winc && !wfull)\n      mem[waddr] <= wdata;\n  end\n\n  assign rdata = mem[raddr];\n\nendmodule\n```",
+      "usage": {
+        "prompt_tokens": 361,
+        "completion_tokens": 1055,
+        "total_tokens": 1416,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 34
+        }
+      },
+      "elapsed_s": 19.4963,
+      "score_first": 0,
+      "retry_feedback": "%Warning-UNOPTFLAT: /tmp/vlog-hard-plznci5_/async_fifo.v:2:74: Signal unoptimizable: Circular combinational logic: 'wfull'\n%Warning-UNOPTFLAT: /tmp/vlog-hard-plznci5_/async_fifo.v:3:75: Signal unoptimizable: Circular combinational logic: 'rempty'\nfailed checks: lint_clean, ran_to_completion",
+      "raw_retry_response": "```verilog\nmodule async_fifo #(parameter WIDTH = 8, parameter DEPTH = 8)\n  (input wclk, input wrst_n, input winc, input [WIDTH-1:0] wdata, output wfull,\n   input rclk, input rrst_n, input rinc, output [WIDTH-1:0] rdata, output rempty);\n\n  localparam ADDR_WIDTH = $clog2(DEPTH);\n  localparam PTR_WIDTH  = ADDR_WIDTH + 1;\n\n  // ------------------------------------------------------------------\n  // Gray code conversion\n  // ------------------------------------------------------------------\n  function [PTR_WIDTH-1:0] bin2gray;\n    input [PTR_WIDTH-1:0] bin;\n    begin\n      bin2gray = bin ^ (bin >> 1);\n    end\n  endfunction\n\n  // ------------------------------------------------------------------\n  // Write-domain pointers\n  // ------------------------------------------------------------------\n  reg [PTR_WIDTH-1:0] wptr_bin;\n  reg [PTR_WIDTH-1:0] wptr_gray;\n  wire [PTR_WIDTH-1:0] wptr_bin_next  = (winc && !wfull)\n                                        ? wptr_bin + {{(PTR_WIDTH-1){1'b0}},1'b1}\n                                        : wptr_bin;\n  wire [PTR_WIDTH-1:0] wptr_gray_next = bin2gray(wptr_bin_next);\n  wire [ADDR_WIDTH-1:0] waddr = wptr_bin[ADDR_WIDTH-1:0];\n\n  always @(posedge wclk or negedge wrst_n) begin\n    if (!wrst_n) begin\n      wptr_bin  <= {PTR_WIDTH{1'b0}};\n      wptr_gray <= {PTR_WIDTH{1'b0}};\n    end else begin\n      wptr_bin  <= wptr_bin_next;\n      wptr_gray <= wptr_gray_next;\n    end\n  end\n\n  // ------------------------------------------------------------------\n  // Read-domain pointers\n  // ------------------------------------------------------------------\n  reg [PTR_WIDTH-1:0] rptr_bin;\n  reg [PTR_WIDTH-1:0] rptr_gray;\n  wire [PTR_WIDTH-1:0] rptr_bin_next  = (rinc && !rempty)\n                                        ? rptr_bin + {{(PTR_WIDTH-1){1'b0}},1'b1}\n                                        : rptr_bin;\n  wire [PTR_WIDTH-1:0] rptr_gray_next = bin2gray(rptr_bin_next);\n  wire [ADDR_WIDTH-1:0] raddr = rptr_bin[ADDR_WIDTH-1:0];\n\n  always @(posedge rclk or negedge rrst_n) begin\n    if (!rrst_n) begin\n      rptr_bin  <= {PTR_WIDTH{1'b0}};\n      rptr_gray <= {PTR_WIDTH{1'b0}};\n    end else begin\n      rptr_bin  <= rptr_bin_next;\n      rptr_gray <= rptr_gray_next;\n    end\n  end\n\n  // ------------------------------------------------------------------\n  // Two-flop synchronisers crossing domains\n  // ------------------------------------------------------------------\n  // Read pointer into write domain\n  reg [PTR_WIDTH-1:0] rptr_gray_w1, rptr_gray_w2;\n  always @(posedge wclk or negedge wrst_n) begin\n    if (!wrst_n) begin\n      rptr_gray_w1 <= {PTR_WIDTH{1'b0}};\n      rptr_gray_w2 <= {PTR_WIDTH{1'b0}};\n    end else begin\n      rptr_gray_w1 <= rptr_gray;\n      rptr_gray_w2 <= rptr_gray_w1;\n    end\n  end\n\n  // Write pointer into read domain\n  reg [PTR_WIDTH-1:0] wptr_gray_r1, wptr_gray_r2;\n  always @(posedge rclk or negedge rrst_n) begin\n    if (!rrst_n) begin\n      wptr_gray_r1 <= {PTR_WIDTH{1'b0}};\n      wptr_gray_r2 <= {PTR_WIDTH{1'b0}};\n    end else begin\n      wptr_gray_r1 <= wptr_gray;\n      wptr_gray_r2 <= wptr_gray_r1;\n    end\n  end\n\n  // ------------------------------------------------------------------\n  // Full / empty generation (in their own domains, from registered\n  // pointers so there is no combinational loop through winc/rinc)\n  // ------------------------------------------------------------------\n  assign wfull  = (wptr_gray == {~rptr_gray_w2[PTR_WIDTH-1:PTR_WIDTH-2],\n                                  rptr_gray_w2[PTR_WIDTH-3:0]});\n  assign rempty = (rptr_gray == wptr_gray_r2);\n\n  // ------------------------------------------------------------------\n  // Memory\n  // ------------------------------------------------------------------\n  reg [WIDTH-1:0] mem [0:DEPTH-1];\n\n  always @(posedge wclk) begin\n    if (winc && !wfull)\n      mem[waddr] <= wdata;\n  end\n\n  assign rdata = mem[raddr];\n\nendmodule\n```",
+      "retry_response": "```verilog\nmodule async_fifo #(parameter WIDTH = 8, parameter DEPTH = 8)\n  (input wclk, input wrst_n, input winc, input [WIDTH-1:0] wdata, output wfull,\n   input rclk, input rrst_n, input rinc, output [WIDTH-1:0] rdata, output rempty);\n\n  localparam ADDR_WIDTH = $clog2(DEPTH);\n  localparam PTR_WIDTH  = ADDR_WIDTH + 1;\n\n  // ------------------------------------------------------------------\n  // Gray code conversion\n  // ------------------------------------------------------------------\n  function [PTR_WIDTH-1:0] bin2gray;\n    input [PTR_WIDTH-1:0] bin;\n    begin\n      bin2gray = bin ^ (bin >> 1);\n    end\n  endfunction\n\n  // ------------------------------------------------------------------\n  // Write-domain pointers\n  // ------------------------------------------------------------------\n  reg [PTR_WIDTH-1:0] wptr_bin;\n  reg [PTR_WIDTH-1:0] wptr_gray;\n  wire [PTR_WIDTH-1:0] wptr_bin_next  = (winc && !wfull)\n                                        ? wptr_bin + {{(PTR_WIDTH-1){1'b0}},1'b1}\n                                        : wptr_bin;\n  wire [PTR_WIDTH-1:0] wptr_gray_next = bin2gray(wptr_bin_next);\n  wire [ADDR_WIDTH-1:0] waddr = wptr_bin[ADDR_WIDTH-1:0];\n\n  always @(posedge wclk or negedge wrst_n) begin\n    if (!wrst_n) begin\n      wptr_bin  <= {PTR_WIDTH{1'b0}};\n      wptr_gray <= {PTR_WIDTH{1'b0}};\n    end else begin\n      wptr_bin  <= wptr_bin_next;\n      wptr_gray <= wptr_gray_next;\n    end\n  end\n\n  // ------------------------------------------------------------------\n  // Read-domain pointers\n  // ------------------------------------------------------------------\n  reg [PTR_WIDTH-1:0] rptr_bin;\n  reg [PTR_WIDTH-1:0] rptr_gray;\n  wire [PTR_WIDTH-1:0] rptr_bin_next  = (rinc && !rempty)\n                                        ? rptr_bin + {{(PTR_WIDTH-1){1'b0}},1'b1}\n                                        : rptr_bin;\n  wire [PTR_WIDTH-1:0] rptr_gray_next = bin2gray(rptr_bin_next);\n  wire [ADDR_WIDTH-1:0] raddr = rptr_bin[ADDR_WIDTH-1:0];\n\n  always @(posedge rclk or negedge rrst_n) begin\n    if (!rrst_n) begin\n      rptr_bin  <= {PTR_WIDTH{1'b0}};\n      rptr_gray <= {PTR_WIDTH{1'b0}};\n    end else begin\n      rptr_bin  <= rptr_bin_next;\n      rptr_gray <= rptr_gray_next;\n    end\n  end\n\n  // ------------------------------------------------------------------\n  // Two-flop synchronisers crossing domains\n  // ------------------------------------------------------------------\n  // Read pointer into write domain\n  reg [PTR_WIDTH-1:0] rptr_gray_w1, rptr_gray_w2;\n  always @(posedge wclk or negedge wrst_n) begin\n    if (!wrst_n) begin\n      rptr_gray_w1 <= {PTR_WIDTH{1'b0}};\n      rptr_gray_w2 <= {PTR_WIDTH{1'b0}};\n    end else begin\n      rptr_gray_w1 <= rptr_gray;\n      rptr_gray_w2 <= rptr_gray_w1;\n    end\n  end\n\n  // Write pointer into read domain\n  reg [PTR_WIDTH-1:0] wptr_gray_r1, wptr_gray_r2;\n  always @(posedge rclk or negedge rrst_n) begin\n    if (!rrst_n) begin\n      wptr_gray_r1 <= {PTR_WIDTH{1'b0}};\n      wptr_gray_r2 <= {PTR_WIDTH{1'b0}};\n    end else begin\n      wptr_gray_r1 <= wptr_gray;\n      wptr_gray_r2 <= wptr_gray_r1;\n    end\n  end\n\n  // ------------------------------------------------------------------\n  // Full / empty generation (in their own domains, from registered\n  // pointers so there is no combinational loop through winc/rinc)\n  // ------------------------------------------------------------------\n  assign wfull  = (wptr_gray == {~rptr_gray_w2[PTR_WIDTH-1:PTR_WIDTH-2],\n                                  rptr_gray_w2[PTR_WIDTH-3:0]});\n  assign rempty = (rptr_gray == wptr_gray_r2);\n\n  // ------------------------------------------------------------------\n  // Memory\n  // ------------------------------------------------------------------\n  reg [WIDTH-1:0] mem [0:DEPTH-1];\n\n  always @(posedge wclk) begin\n    if (winc && !wfull)\n      mem[waddr] <= wdata;\n  end\n\n  assign rdata = mem[raddr];\n\nendmodule\n```",
+      "retry_usage": {
+        "prompt_tokens": 1511,
+        "completion_tokens": 1873,
+        "total_tokens": 3384,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 825
+        }
+      },
+      "retry_elapsed_s": 40.8643,
+      "score_retry": 30,
+      "retry_grade_details": {
+        "module_present": true,
+        "uses_gray_coding": true,
+        "has_two_flop_synchroniser": true,
+        "lint_clean": true,
+        "simulator": "iverilog",
+        "compiles": true,
+        "simulator_returncode": 0,
+        "ran_to_completion": true,
+        "empty_at_reset": true,
+        "all_data_arrived": true,
+        "no_corruption_or_reorder": true,
+        "drained": true,
+        "timed_out": false,
+        "items_read": 16,
+        "order_errors": 0
+      }
+    },
+    {
+      "task": "cuda_hard",
+      "score": 30,
+      "max_score": 30,
+      "max_tokens": 32768,
+      "response": "```cuda\n#define TILE 16\n\n__global__ void matmul(const float* A, const float* B, float* C,\n                       int M, int N, int K)\n{\n    __shared__ float As[TILE][TILE];\n    __shared__ float Bs[TILE][TILE];\n\n    int row = blockIdx.y * TILE + threadIdx.y;\n    int col = blockIdx.x * TILE + threadIdx.x;\n\n    float acc = 0.0f;\n\n    int numTiles = (K + TILE - 1) / TILE;\n    for (int t = 0; t < numTiles; ++t) {\n        int aCol = t * TILE + threadIdx.x;\n        int bRow = t * TILE + threadIdx.y;\n\n        As[threadIdx.y][threadIdx.x] =\n            (row < M && aCol < K) ? A[row * K + aCol] : 0.0f;\n        Bs[threadIdx.y][threadIdx.x] =\n            (bRow < K && col < N) ? B[bRow * N + col] : 0.0f;\n\n        __syncthreads();\n\n        #pragma unroll\n        for (int k = 0; k < TILE; ++k) {\n            acc += As[threadIdx.y][k] * Bs[k][threadIdx.x];\n        }\n\n        __syncthreads();\n    }\n\n    if (row < M && col < N) {\n        C[row * N + col] = acc;\n    }\n}\n```",
+      "grade_details": {
+        "kernel_present": true,
+        "uses_shared_memory": true,
+        "barrier_in_thread_conditional": false,
+        "compiles": true,
+        "gpu": "used",
+        "case_16x16x16": true,
+        "case_64x64x64": true,
+        "case_17x17x17": true,
+        "case_1x1x1": true,
+        "case_33x48x7": true,
+        "case_100x60x80": true
+      },
+      "status": "complete",
+      "raw_response": "```cuda\n#define TILE 16\n\n__global__ void matmul(const float* A, const float* B, float* C,\n                       int M, int N, int K)\n{\n    __shared__ float As[TILE][TILE];\n    __shared__ float Bs[TILE][TILE];\n\n    int row = blockIdx.y * TILE + threadIdx.y;\n    int col = blockIdx.x * TILE + threadIdx.x;\n\n    float acc = 0.0f;\n\n    int numTiles = (K + TILE - 1) / TILE;\n    for (int t = 0; t < numTiles; ++t) {\n        int aCol = t * TILE + threadIdx.x;\n        int bRow = t * TILE + threadIdx.y;\n\n        As[threadIdx.y][threadIdx.x] =\n            (row < M && aCol < K) ? A[row * K + aCol] : 0.0f;\n        Bs[threadIdx.y][threadIdx.x] =\n            (bRow < K && col < N) ? B[bRow * N + col] : 0.0f;\n\n        __syncthreads();\n\n        #pragma unroll\n        for (int k = 0; k < TILE; ++k) {\n            acc += As[threadIdx.y][k] * Bs[k][threadIdx.x];\n        }\n\n        __syncthreads();\n    }\n\n    if (row < M && col < N) {\n        C[row * N + col] = acc;\n    }\n}\n```",
+      "usage": {
+        "prompt_tokens": 297,
+        "completion_tokens": 327,
+        "total_tokens": 624,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 11
+        }
+      },
+      "elapsed_s": 6.0315
+    },
+    {
+      "task": "ml_hard",
+      "score": 30,
+      "max_score": 30,
+      "max_tokens": 32768,
+      "response": "```python\nimport numpy as np\n\n\ndef attention_forward(Q, K, V):\n    \"\"\"Q, K, V are (T, d). Return (out, cache).\n    S    = Q @ K.T / sqrt(d)        (T, T)\n    P    = row-wise softmax of S    (T, T)\n    out  = P @ V                    (T, d)\n    `cache` is whatever you need for the backward pass.\"\"\"\n    d = Q.shape[-1]\n    scale = 1.0 / np.sqrt(d)\n    S = Q @ K.T * scale\n    S_max = S.max(axis=-1, keepdims=True)\n    S_shift = S - S_max\n    E = np.exp(S_shift)\n    P = E / E.sum(axis=-1, keepdims=True)\n    out = P @ V\n    cache = (Q, K, V, P, scale)\n    return out, cache\n\n\ndef attention_backward(dout, cache):\n    \"\"\"dout is (T, d), the gradient of a scalar loss w.r.t. out.\n    Return (dQ, dK, dV), each the same shape as Q, K, V.\"\"\"\n    Q, K, V, P, scale = cache\n    dV = P.T @ dout\n    dP = dout @ V.T\n    # softmax Jacobian: dS = P * (dP - sum(dP * P, axis=-1, keepdims=True))\n    dS = P * (dP - np.sum(dP * P, axis=-1, keepdims=True))\n    dQ = dS @ K * scale\n    dK = dS.T @ Q * scale\n    return dQ, dK, dV\n```",
+      "grade_details": {
+        "only_numpy_imported": true,
+        "both_functions": true,
+        "output_shape": true,
+        "forward_matches_reference": true,
+        "stable_large_scores": true,
+        "grad_shapes": true,
+        "worst_relative_gradient_error": 2.841281321068307e-08,
+        "gradients_match_numeric": true
+      },
+      "status": "complete",
+      "raw_response": "```python\nimport numpy as np\n\n\ndef attention_forward(Q, K, V):\n    \"\"\"Q, K, V are (T, d). Return (out, cache).\n    S    = Q @ K.T / sqrt(d)        (T, T)\n    P    = row-wise softmax of S    (T, T)\n    out  = P @ V                    (T, d)\n    `cache` is whatever you need for the backward pass.\"\"\"\n    d = Q.shape[-1]\n    scale = 1.0 / np.sqrt(d)\n    S = Q @ K.T * scale\n    S_max = S.max(axis=-1, keepdims=True)\n    S_shift = S - S_max\n    E = np.exp(S_shift)\n    P = E / E.sum(axis=-1, keepdims=True)\n    out = P @ V\n    cache = (Q, K, V, P, scale)\n    return out, cache\n\n\ndef attention_backward(dout, cache):\n    \"\"\"dout is (T, d), the gradient of a scalar loss w.r.t. out.\n    Return (dQ, dK, dV), each the same shape as Q, K, V.\"\"\"\n    Q, K, V, P, scale = cache\n    dV = P.T @ dout\n    dP = dout @ V.T\n    # softmax Jacobian: dS = P * (dP - sum(dP * P, axis=-1, keepdims=True))\n    dS = P * (dP - np.sum(dP * P, axis=-1, keepdims=True))\n    dQ = dS @ K * scale\n    dK = dS.T @ Q * scale\n    return dQ, dK, dV\n```",
+      "usage": {
+        "prompt_tokens": 322,
+        "completion_tokens": 377,
+        "total_tokens": 699,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5
+        }
+      },
+      "elapsed_s": 7.1509
+    }
+  ],
+  "status": "complete",
+  "complete": true,
+  "completed_tasks": 22,
+  "planned_tasks": [
+    "strict_protocol_json",
+    "bom_consolidation",
+    "code_repair",
+    "embedded_c_review",
+    "protocol_architecture",
+    "long_context_retrieval",
+    "scope_control",
+    "acquisition_timing",
+    "cpp_easy",
+    "verilog_easy",
+    "cuda_easy",
+    "ml_easy",
+    "cobs_codec",
+    "stream_reassembler",
+    "verilog_medium",
+    "cuda_medium",
+    "cpp_medium",
+    "ml_medium",
+    "cpp_hard",
+    "verilog_hard",
+    "cuda_hard",
+    "ml_hard"
+  ]
+}
