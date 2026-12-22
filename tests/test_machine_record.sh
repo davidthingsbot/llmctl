@@ -59,6 +59,8 @@ NOTES="flash-attn on because the fixture pretends to be a GPU box"
 SERVER_CTX=4096
 STREAMS=2
 EXTRA_ARGS="--flash-attn on"
+NODES="peer"
+RELAY=1
 UNKNOWN_MODEL_FIELD="omit-me"
 EOF
 cat > "$CONF_DIR/stats.jsonl" <<'EOF'
@@ -82,6 +84,8 @@ TARGET="$REPO/inventory/machines/test-box"
 grep -qx 'MACHINE_NAME="test-box"' "$TARGET/machine.conf"
 grep -qx 'ACCEL=cpu' "$TARGET/machine.conf"
 grep -qx 'MODEL_REF="/models/demo.gguf"' "$TARGET/models.d/demo.conf"
+# without RELAY a restored machine would expect the model to use memory on this box too
+grep -qx 'RELAY=1' "$TARGET/models.d/demo.conf"
 # Note: a bare '! cmd' is exempt from 'set -e', so refutations must exit
 # explicitly or they silently pass.
 if grep -R -E 'VLLM_KEYFILE|LLAMA_KEYFILE|HERMES_CFG|UNKNOWN_|omit-me|/keys/|FAKE_.*_KEY_CONTENT' \
