@@ -87,6 +87,7 @@ expected = {
             "base_url": "http://127.0.0.1:19438/v1",
             "port": 19438,
             "key_file": f"{config}/vllm-api-keys",
+            "nodes": ["spec-fixture"],
         },
         {
             "name": "beta",
@@ -95,6 +96,7 @@ expected = {
             "base_url": "http://127.0.0.1:19439/v1",
             "port": 19439,
             "key_file": f"{config}/llama-api-keys",
+            "nodes": ["spec-fixture"],
         },
     ],
     "services": [
@@ -104,6 +106,7 @@ expected = {
             "port": 19442,
             "bind_host": "0.0.0.0",
             "endpoint": "http://127.0.0.1:19442/inference",
+            "nodes": ["spec-fixture"],
         },
         {
             "name": "transcribe",
@@ -111,6 +114,7 @@ expected = {
             "port": 19444,
             "bind_host": "0.0.0.0",
             "endpoint": "http://127.0.0.1:19444/v1/audio/transcriptions",
+            "nodes": ["spec-fixture"],
         },
         {
             "name": "vision",
@@ -118,6 +122,7 @@ expected = {
             "port": 19466,
             "bind_host": "127.0.0.1",
             "endpoint": "http://127.0.0.1:19466/v1/analyze",
+            "nodes": ["spec-fixture"],
         },
         {
             "name": "voice",
@@ -125,6 +130,7 @@ expected = {
             "port": 19443,
             "bind_host": "127.0.0.1",
             "endpoint": "http://127.0.0.1:19443/v1/audio/speech",
+            "nodes": ["spec-fixture"],
         },
     ],
 }

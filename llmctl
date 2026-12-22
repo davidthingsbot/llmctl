@@ -20,6 +20,9 @@
 #                              running; agents + chat follow the last one
 #                              (--no-point: leave them where they are)
 #   llmctl down <model>...|all stop model(s)
+#   llmctl webui               re-apply the browser chat's settings (image
+#                              generation from an image-gen service) for the
+#                              model it serves; agents untouched
 #   llmctl point <model> [agent...]  repoint agents only (model must be up):
 #                              all FOLLOW=1 agents, or just the named ones
 #   llmctl agents              list registered agents + where each points
@@ -72,7 +75,7 @@
 #                     points MODEL_REF at a launch script that drives every
 #                     node in NODES (hand-written; see scripts/*-tp2.sh)
 #   services.d/*.conf one file per companion service: KIND=whisper|kokoro|
-#                     image-inference|comfyui, PORT, MODEL_REF/IMAGE. These run
+#                     image-inference|image-gen|comfyui, PORT, MODEL_REF/IMAGE. These run
 #                     ALONGSIDE the models and are never stopped by `set` —
 #                     except LEND=1 services (comfyui's default), which need
 #                     the GPUs: `lend` starts them, `reclaim` stops them.
@@ -209,14 +212,17 @@ key_of()   { sed -n '/./{p;q}' "${KEYFILE[$1]}"; }
 #           SERVER_CTX, STREAMS (llamacpp),
 #           NODES (cluster: peer names from PEERS the model spans; default all;
 #           "local" = this box only; VRAM_MB is then checked as MemAvailable
-#           on EVERY node the model spans).
+#           on EVERY node the model spans),
+#           RELAY=1 (cluster: the model runs on NODES alone and this box only
+#           relays its port, e.g. socat — no memory here, no local teardown,
+#           and status/spec place it on NODES only. `lend` still stops it.)
 # ----------------------------------------------------------------------------
 if ((MACHINE_RECORD_REQUEST)); then
   MODELS_D="${MODELS_D:-$HOME/.config/llmctl/models.d}"
 else
   MODELS_D="$HOME/.config/llmctl/models.d"
 fi
-declare -A EXTERNAL MREF TP GUTIL MAXLEN SRVCTX STREAMS GPUS XARGS XENV NODES
+declare -A EXTERNAL MREF TP GUTIL MAXLEN SRVCTX STREAMS GPUS XARGS XENV NODES RELAY
 
 conf_get() { # conf_get <key> <file> [default]
   local v
@@ -342,6 +348,11 @@ load_external_models() {
       # model) — no peer checks, no peer teardown. Needed because an empty value
       # means "default", i.e. every peer.
       if [[ "${NODES[$name]}" == local ]]; then NODES[$name]=""; fi
+      RELAY[$name]="$(conf_get RELAY "$f" 0)"
+      if [[ "${RELAY[$name]}" == 1 && -z "${NODES[$name]}" ]]; then
+        err "$f: RELAY=1 needs NODES naming the peer(s) it runs on — ignoring RELAY"
+        RELAY[$name]=0
+      fi
     else
       KEYFILE[$name]="$LLAMA_KEYFILE"
       TIMEOUT[$name]="$(conf_get HEALTH_TIMEOUT "$f" 300)"
@@ -362,11 +373,14 @@ load_external_models() {
 # registry, get their own units (llm-svc-<name>.service), and are started and
 # stopped only when named explicitly.
 #
-# Required keys: KIND (whisper|kokoro|image-inference|comfyui), PORT.
+# Required keys: KIND (whisper|kokoro|image-inference|image-gen|comfyui), PORT.
 # Optional: MODEL_REF (whisper: ggml model path), IMAGE (kokoro: docker image),
 #           PYTHON + APP_DIR (kokoro without docker: a Kokoro-FastAPI checkout
 #           and the venv python that has its deps — see README; comfyui: a
 #           ComfyUI checkout and its venv python),
+#           PYTHON + SERVICE_SCRIPT + WEIGHTS_DIR (image-inference),
+#           PYTHON + SERVICE_SCRIPT + MODEL_REF (image-gen: imagegen_service.py
+#           and its models JSON — the switchable diffusers models),
 #           HOST (default 0.0.0.0), THREADS, DESC, NOTES, HEALTH_PATH,
 #           HEALTH_TIMEOUT, EXTRA_ARGS, ENV_EXTRA ("A=1; B=2"),
 #           LEND (0|1; default 1 for comfyui, 0 otherwise).
@@ -412,6 +426,7 @@ svc_path() { # svc_path <name> — the URL path a client posts to
   case "${S_KIND[$1]}" in
     whisper)         read -r rp ip <<<"$(svc_whisper_paths "${S_XARGS[$1]}")"; echo "$rp$ip" ;;
     image-inference) echo "/v1/analyze" ;;
+    image-gen)       echo "/v1/images/generations" ;;
     comfyui)         echo "/" ;;
     *)               echo "/v1/audio/speech" ;;
   esac
@@ -427,8 +442,8 @@ load_services() {
     fi
     kind="$(conf_get KIND "$f")"
     port="$(conf_get PORT "$f")"
-    if [[ ! "$kind" =~ ^(whisper|kokoro|image-inference|comfyui)$ || ! "$port" =~ ^[0-9]+$ ]]; then
-      err "services.d: $f needs KIND=whisper|kokoro|image-inference|comfyui and a numeric PORT — skipping"; continue
+    if [[ ! "$kind" =~ ^(whisper|kokoro|image-inference|image-gen|comfyui)$ || ! "$port" =~ ^[0-9]+$ ]]; then
+      err "services.d: $f needs KIND=whisper|kokoro|image-inference|image-gen|comfyui and a numeric PORT — skipping"; continue
     fi
     clash=""
     for n in ${MODELS[@]+"${MODELS[@]}"}; do
@@ -846,8 +861,9 @@ vram_ok() { # free VRAM per GPU >= VRAM[name], unless FORCE=1 (CUDA only)
   if [[ "${BACKEND[$name]}" == cluster ]]; then
     # every node must have VRAM_MB of MemAvailable: a two-box model holds its
     # share on each, and a node that does not answer is the worse sign
-    local n avail
-    for n in "" ${NODES[$name]}; do
+    local n avail here=("")
+    [[ "${RELAY[$name]:-0}" == 1 ]] && here=()   # relayed: this box holds nothing
+    for n in ${here[@]+"${here[@]}"} ${NODES[$name]}; do
       avail="$(node_avail_mib "$n")"
       if [[ -z "$avail" ]]; then
         err "node '${n:-$MACHINE_NAME}' did not answer — a starved or wedged box looks exactly like this; check it before starting '$name'"; bad=1
@@ -1037,6 +1053,32 @@ node_avail_mib() { # node_avail_mib [peer] — MemAvailable in MiB, empty if unr
   node_probe "${1:-}" 2>/dev/null | awk '$6+0>0 {print int($6/1024)}'
 }
 
+model_nodes() { # model_nodes <model> — the nodes it holds memory on, this machine by name
+  local name="$1"
+  if [[ "${BACKEND[$name]}" != cluster ]]; then echo "$MACHINE_NAME"; return; fi
+  [[ "${RELAY[$name]:-0}" == 1 ]] && echo ${NODES[$name]} || echo "$MACHINE_NAME" ${NODES[$name]}
+}
+
+# node_placement — fills NODE_RUNS[<node>] with what is up on it: running models
+# (by the nodes they hold memory on) and running companion services (this box)
+declare -A NODE_RUNS
+node_placement() {
+  local name n
+  NODE_RUNS=()
+  for name in "${MODELS[@]}"; do
+    is_active "$name" || continue
+    for n in $(model_nodes "$name"); do NODE_RUNS[$n]+="${NODE_RUNS[$n]:+, }$name"; done
+  done
+  for name in ${SERVICES[@]+"${SERVICES[@]}"}; do
+    svc_is_active "$name" || continue
+    NODE_RUNS[$MACHINE_NAME]+="${NODE_RUNS[$MACHINE_NAME]:+, }$name"
+  done
+}
+
+node_runs_line() { # node_runs_line <node>
+  printf '    %-12s runs %s\n' "" "${NODE_RUNS[$1]:-nothing — free}"
+}
+
 node_report_line() { # node_report_line <label> <probe line>
   local label="$1" line="$2" ncpu l1 l5 l15 t a gpus g idx gname util used tot temp pw memtxt
   if [[ -z "$line" ]]; then
@@ -1067,10 +1109,13 @@ node_report() { # node_report [peer...] — this machine first, then peers (defa
   local nodes=("$@") n
   ((${#nodes[@]})) || nodes=("${PEER_NAMES[@]}")
   log "nodes:"
+  node_placement
   node_report_line "$MACHINE_NAME" "$(node_probe 2>/dev/null || true)"
+  node_runs_line "$MACHINE_NAME"
   for n in "${nodes[@]}"; do
     [[ -n "${PEER_ADDR[$n]:-}" ]] || { err "unknown peer '$n' (PEERS in machine.conf)"; continue; }
     node_report_line "$n" "$(node_probe "$n" 2>/dev/null || true)"
+    node_runs_line "$n"
   done
 }
 
@@ -1282,7 +1327,9 @@ write_cluster_teardown() { # the containers outlive the launcher: remove them on
   {
     echo '#!/usr/bin/env bash'
     echo "# generated by llmctl — removes the vllm_node containers ${MREF[$name]} started"
-    echo 'docker rm -f vllm_node >/dev/null 2>&1 || true'
+    # a relayed model has no container here: removing a local vllm_node would
+    # kill whatever single-box model owns that name on this machine
+    [[ "${RELAY[$name]:-0}" == 1 ]] || echo 'docker rm -f vllm_node >/dev/null 2>&1 || true'
     for n in ${NODES[$name]}; do
       echo "timeout 20 ssh ${PEER_SSH_OPTS[*]} ${PEER_ADDR[$n]} 'docker rm -f vllm_node' >/dev/null 2>&1 || true"
     done
@@ -1383,6 +1430,16 @@ svc_check_prereqs() {
         [[ -s "${S_WEIGHTS[$name]}/$weight" ]] || die "missing image weight $weight"
       done
       ;;
+    image-gen)
+      [[ -n "${S_PYTHON[$name]}" && -x "${S_PYTHON[$name]}" ]] || die "image-gen needs executable PYTHON= (a venv with torch + diffusers) in ${S_FILE[$name]}"
+      [[ -n "${S_SCRIPT[$name]}" && -f "${S_SCRIPT[$name]}" ]] || die "image-gen needs SERVICE_SCRIPT= (imagegen_service.py) in ${S_FILE[$name]}"
+      [[ -n "${S_REF[$name]}" && -f "${S_REF[$name]}" ]] || die "image-gen needs MODEL_REF= (the models JSON) in ${S_FILE[$name]}"
+      local mdir
+      mdir="$(jq -r '.models[(.default // (.models|keys_unsorted[0]))].path // empty' "${S_REF[$name]}" 2>/dev/null)" \
+        || die "${S_REF[$name]} is not valid JSON"
+      [[ -n "$mdir" && -f "$mdir/model_index.json" ]] \
+        || die "image-gen: the default model in ${S_REF[$name]} is not downloaded (no model_index.json in ${mdir:-<no path>})"
+      ;;
   esac
 }
 
@@ -1436,6 +1493,15 @@ EOF
 # generated by llmctl from ${S_FILE[$name]} — edit that file, not this one
 set -euo pipefail
 exec "${S_PYTHON[$name]}" "${S_SCRIPT[$name]}" --host ${S_HOST[$name]} --port ${S_PORT[$name]} --weights-dir "${S_WEIGHTS[$name]}"
+EOF
+  elif [[ "${S_KIND[$name]}" == image-gen ]]; then
+    cat > "$script" <<EOF
+#!/usr/bin/env bash
+# generated by llmctl from ${S_FILE[$name]} — edit that file, not this one
+set -euo pipefail
+${env_extra}
+exec "${S_PYTHON[$name]}" "${S_SCRIPT[$name]}" --host ${S_HOST[$name]} --port ${S_PORT[$name]} \\
+  --models-file "${S_REF[$name]}" ${S_XARGS[$name]}
 EOF
   elif [[ "${S_KIND[$name]}" == kokoro && -z "${S_IMAGE[$name]}" ]]; then
     # the same layout Kokoro-FastAPI's own start-cpu.sh sets up; ENV_EXTRA comes
@@ -1559,7 +1625,7 @@ services_report() {
 
 cmd_services() {
   if ((${#SERVICES[@]} == 0)); then
-    log "no companion services registered — write $SERVICES_D/<name>.conf (KIND=whisper|kokoro|image-inference|comfyui, PORT=…)"
+    log "no companion services registered — write $SERVICES_D/<name>.conf (KIND=whisper|kokoro|image-inference|image-gen|comfyui, PORT=…)"
     return 0
   fi
   local name
@@ -1916,6 +1982,27 @@ webui_base_url() {
     | sed -n 's/^OPENAI_API_BASE_URL=//p'
 }
 
+# webui_image_env — the open-webui env for this box's image-gen service (none
+# registered: nothing). The container runs with ENABLE_PERSISTENT_CONFIG=false,
+# so admin-page settings die with each recreate; the env is the only durable home.
+webui_image_env() {
+  local n model
+  for n in ${SERVICES[@]+"${SERVICES[@]}"}; do
+    [[ "${S_KIND[$n]}" == image-gen ]] || continue
+    model="$(jq -r '.default // (.models|keys_unsorted[0]) // empty' "${S_REF[$n]}" 2>/dev/null || true)"
+    printf '%s\n' ENABLE_IMAGE_GENERATION=True IMAGE_GENERATION_ENGINE=openai \
+      "IMAGES_OPENAI_API_BASE_URL=http://$(lan_ip):${S_PORT[$n]}/v1" \
+      IMAGES_OPENAI_API_KEY=none "IMAGE_GENERATION_MODEL=${model}" IMAGE_SIZE=1024x1024
+    return 0
+  done
+}
+
+webui_env_matches() { # webui_env_matches <KEY=value>... — the container already carries every pair
+  local have pair
+  have="$(docker inspect "$WEBUI_CONTAINER" --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null)" || return 1
+  for pair in "$@"; do grep -qxF -- "$pair" <<<"$have" || return 1; done
+}
+
 point_webui() { # point_webui <name> — vllm: run open-webui against it; llamacpp: stop it
   local name="$1"
   [[ "$WEBUI_ENABLE" == 1 ]] || return 0
@@ -1929,9 +2016,11 @@ point_webui() { # point_webui <name> — vllm: run open-webui against it; llamac
     return 0
   fi
 
-  local want="http://$(lan_ip):${PORT[$name]}/v1" have
+  local want="http://$(lan_ip):${PORT[$name]}/v1" have pair
+  local -a image_env=() env_args=()
+  mapfile -t image_env < <(webui_image_env)
   have="$(webui_base_url)"
-  if [[ -n "$have" && "$have" == "$want" ]]; then
+  if [[ -n "$have" && "$have" == "$want" ]] && webui_env_matches ${image_env[@]+"${image_env[@]}"}; then
     if webui_running; then
       log "web UI: ${WEBUI_CONTAINER} already pointed at $want — $(chat_url "$name")"
     else
@@ -1941,7 +2030,8 @@ point_webui() { # point_webui <name> — vllm: run open-webui against it; llamac
   else
     # endpoint changed: recreate the container (chats live in the docker volume
     # and survive; ENABLE_PERSISTENT_CONFIG=false makes the env authoritative)
-    log "web UI: repointing ${WEBUI_CONTAINER} -> $want (recreating container, chats preserved)"
+    log "web UI: repointing ${WEBUI_CONTAINER} -> $want${image_env[*]:+ + image generation} (recreating container, chats preserved)"
+    for pair in ${image_env[@]+"${image_env[@]}"}; do env_args+=(-e "$pair"); done
     docker rm -f "$WEBUI_CONTAINER" >/dev/null 2>&1 || true
     docker run -d --name "$WEBUI_CONTAINER" \
       -p "${WEBUI_PORT}:8080" \
@@ -1951,9 +2041,20 @@ point_webui() { # point_webui <name> — vllm: run open-webui against it; llamac
       -e OPENAI_API_KEY="$(key_of "$name")" \
       -e ENABLE_PERSISTENT_CONFIG=false \
       -e WEBUI_AUTH=False \
+      ${env_args[@]+"${env_args[@]}"} \
       "$WEBUI_IMAGE" >/dev/null
     log "web UI: $(chat_url "$name")"
   fi
+}
+
+cmd_webui() { # re-apply open-webui's env (image generation included) for the model it already serves
+  local have n
+  have="$(webui_base_url)"
+  [[ -n "$have" ]] || die "no ${WEBUI_CONTAINER} container to refresh — 'llmctl point <model>' creates it"
+  for n in "${MODELS[@]}"; do
+    [[ "$have" == "http://$(lan_ip):${PORT[$n]}/v1" ]] && { point_webui "$n"; return; }
+  done
+  die "${WEBUI_CONTAINER} points at $have, which is no registered model — 'llmctl point <model>'"
 }
 
 cmd_point() { # cmd_point <model> [agent...]
@@ -2522,7 +2623,7 @@ with open(sys.argv[1], "w", encoding="utf-8") as dst:
 PYEOF
 }
 
-RECORD_SERVICE_KEYS=(KIND PORT MODEL_REF IMAGE PYTHON APP_DIR HOST THREADS DESC NOTES
+RECORD_SERVICE_KEYS=(KIND PORT MODEL_REF IMAGE PYTHON APP_DIR SERVICE_SCRIPT WEIGHTS_DIR HOST THREADS DESC NOTES
                      HEALTH_PATH HEALTH_TIMEOUT EXTRA_ARGS ENV_EXTRA LEND)
 RECORD_MODEL_KEYS=(BACKEND PORT MODEL_REF MODEL_ID CTX DESC NOTES VRAM_MB HEALTH_TIMEOUT GPUS
                    EXTRA_ARGS TENSOR_PARALLEL GPU_UTIL MAX_MODEL_LEN SERVER_CTX STREAMS NODES)
@@ -4242,7 +4343,7 @@ cmd_spec() {
   local name args=("$MACHINE_NAME" "${#MODELS[@]}")
   for name in "${MODELS[@]}"; do
     args+=("$name" "${ID[$name]}" "${BACKEND[$name]}" "${PORT[$name]}"
-           "${KEYFILE[$name]}" )
+           "${KEYFILE[$name]}" "$(model_nodes "$name")" )
   done
   args+=("${#SERVICES[@]}")
   for name in "${SERVICES[@]}"; do
@@ -4256,7 +4357,7 @@ args = iter(sys.argv[1:])
 machine = next(args)
 models = []
 for _ in range(int(next(args))):
-    name, model_id, backend, port, key_file = (next(args) for _ in range(5))
+    name, model_id, backend, port, key_file, nodes = (next(args) for _ in range(6))
     models.append({
         "name": name,
         "model_id": model_id,
@@ -4264,6 +4365,7 @@ for _ in range(int(next(args))):
         "base_url": f"http://127.0.0.1:{port}/v1",
         "port": int(port),
         "key_file": key_file,
+        "nodes": nodes.split(),
     })
 services = []
 for _ in range(int(next(args))):
@@ -4274,6 +4376,7 @@ for _ in range(int(next(args))):
         "port": int(port),
         "bind_host": bind_host,
         "endpoint": f"http://127.0.0.1:{port}{path}",
+        "nodes": [machine],
     })
 print(json.dumps({
     "schema_version": 1,
@@ -4451,6 +4554,7 @@ case "${1:-menu}" in
   set)           shift; (($#==1)) || die "usage: llmctl set <model>"; cmd_set "$1";;
   point)         shift; (($#>=1)) || die "usage: llmctl point <model> [agent...]"; cmd_point "$@";;
   agents)        cmd_agents;;
+  webui)         cmd_webui;;
   services)      cmd_services;;
   service)       shift
                  case "${1:-}" in

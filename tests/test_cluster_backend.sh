@@ -50,6 +50,14 @@ MODEL_REF="$HOME_DIR/launch.sh"
 VRAM_MB=5000
 NODES="good"
 EOF2
+cat > "$HOME_DIR/.config/llmctl/models.d/relayed.conf" <<EOF2
+BACKEND=cluster
+PORT=18003
+MODEL_REF="$HOME_DIR/launch.sh"
+VRAM_MB=1000
+NODES="good"
+RELAY=1
+EOF2
 python3 - "$ROOT/llmctl" "$TMP/harness.sh" <<'PY'
 import pathlib, sys
 src = pathlib.Path(sys.argv[1]).read_text()
@@ -76,6 +84,21 @@ grep -q '^docker rm -f vllm_node' "$RUN_DIR/teardown-one.sh" || { echo "FAIL: te
 grep -q -- '--served-model-name one --port 18001' "$RUN_DIR/run-one.sh" || { echo "FAIL: run script args"; cat "$RUN_DIR/run-one.sh"; exit 1; }
 grep -q -- '--api-key' "$RUN_DIR/run-one.sh" || { echo "FAIL: run script has no api key"; exit 1; }
 [[ "$("$RUN_DIR/run-one.sh")" == "launch --served-model-name one --port 18001 --api-key vllm-key" ]] || { echo "FAIL: run script exec: $("$RUN_DIR/run-one.sh")"; exit 1; }
+# RELAY=1: placed on its peer only, no memory needed here, no local teardown
+[[ "${RELAY[relayed]}" == 1 && "${RELAY[one]}" == 0 ]] || { echo "FAIL: RELAY parse"; exit 1; }
+[[ "$(model_nodes relayed)" == good && "$(model_nodes one)" == "cl-test good" ]] || { echo "FAIL: model_nodes: '$(model_nodes relayed)' / '$(model_nodes one)'"; exit 1; }
+( node_avail_mib() { [[ -z "${1:-}" ]] && echo 10 || echo 2000; }   # this box starved
+  vram_ok relayed >/dev/null 2>&1 || { echo "FAIL: a relayed model should not need memory on this box"; exit 1; }
+  vram_ok one >/dev/null 2>&1 && { echo "FAIL: a spanning model should still need memory on this box"; exit 1; }
+  exit 0 ) || exit 1
+write_unit relayed
+grep -q "ssh .*10.0.0.2 'docker rm -f vllm_node'" "$RUN_DIR/teardown-relayed.sh" || { echo "FAIL: relayed teardown skips the peer"; exit 1; }
+grep -q '^docker rm -f vllm_node' "$RUN_DIR/teardown-relayed.sh" && { echo "FAIL: relayed teardown removes a local container"; exit 1; }
+# placement: the fake systemctl says every unit is active
+MODELS=(one relayed); SERVICES=()
+out="$(node_report good 2>&1)"
+grep -q "^ *runs one\$" <<<"$(sed -n '/cl-test/,/good/p' <<<"$out")" || { echo "FAIL: this box should run only 'one': $out"; exit 1; }
+grep -q "runs one, relayed" <<<"$out" || { echo "FAIL: peer placement: $out"; exit 1; }
 printf 'OK\n'
 '''
 pathlib.Path(sys.argv[2]).write_text(src.split(marker, 1)[0] + body)
